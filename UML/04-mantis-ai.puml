@@ -1,0 +1,60 @@
+@startuml
+title Diagram Kelas: MANTIS AI
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+abstract class MantisStrategy {
+  +plan(day, chapter, defenses) : list {abstract}
+}
+class RandomStrategy {
+  +plan(day, chapter, defenses) : list
+}
+class AdaptiveStrategy {
+  -_gap_threshold : float
+  -_shift_ratio : float
+  +plan(day, chapter, defenses) : list
+  +find_weakness(defenses) : str
+  +last_adaptation() : dict
+}
+class KillChainStrategy {
+  +plan(day, chapter, defenses) : list
+}
+class WaveSpec <<dataclass>> {
+  +start_tick : int
+  +duration : int
+  +attack_type : str
+  +target_key : str
+  +source_ip : str
+  +confidence : int
+}
+class WaveGenerator {
+  -_strategy : MantisStrategy
+  +set_strategy(strategy) : void
+  +build_schedule(day, chapter, defenses) : list
+  +create_event(spec, network) : TrafficEvent
+  -_add_legit_surges(day) : list
+}
+class DefenseManager
+class Chapter
+abstract class TrafficEvent {
+}
+class Network
+MantisStrategy <|-- RandomStrategy
+MantisStrategy <|-- AdaptiveStrategy
+MantisStrategy <|-- KillChainStrategy
+MantisStrategy ..> WaveSpec : menyusun
+MantisStrategy ..> DefenseManager : membaca celah
+Chapter --> "1" MantisStrategy : taktik MANTIS
+WaveGenerator o-- "1" MantisStrategy
+WaveGenerator ..> WaveSpec : menerima
+WaveGenerator ..> TrafficEvent : membuat
+WaveGenerator ..> Network : memilih target
+@enduml

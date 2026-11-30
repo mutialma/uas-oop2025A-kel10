@@ -1,0 +1,65 @@
+@startuml
+title Diagram Paket NETWATCH
+skinparam style strictuml
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam packageBackgroundColor #F4F7FB
+skinparam packageBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+left to right direction
+skinparam nodesep 30
+skinparam ranksep 60
+
+package "main.py" as main {
+}
+package "gui (Tkinter)" as gui {
+  class NetwatchApp
+  class Panel
+  class ModalDialog
+  class GameController
+}
+package "engine" as engine {
+  class GameSession
+  class Campaign
+  class Story
+  class ThreatDetector
+  class AnalyticsRecorder
+}
+package "ai" as ai {
+  class MantisStrategy
+  class WaveGenerator
+}
+package "models" as models {
+  class TrafficEvent
+  class ServiceNode
+  class Network
+  class Defense
+  class Treasury
+}
+package "terminal" as terminal {
+  class TerminalSession
+  class CommandValidator
+}
+package "data" as data {
+  class SaveRepository
+  class ContentRepository
+  class "content/*.json" as ContentJson
+  class SQLite
+}
+package "exceptions.py" as ex {
+}
+
+main ..> gui : <<use>>
+gui ..> engine : <<use>>
+gui ..> terminal : <<use>>
+gui ..> data : <<use>>
+engine ..> models : <<use>>
+engine ..> ai : <<use>>
+ai ..> models : <<use>>
+data ..> engine : <<use>>
+models ..> ex : <<throws>>
+engine ..> ex : <<throws>>
+terminal ..> ex : <<throws>>
+data ..> ex : <<throws>>
+@enduml

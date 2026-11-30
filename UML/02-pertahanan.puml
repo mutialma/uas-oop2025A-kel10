@@ -1,0 +1,71 @@
+@startuml
+title Diagram Kelas: Sistem Pertahanan
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+abstract class Defense {
+  -_name : str
+  -_level : int
+  -_costs : list
+  +name() : str
+  +level() : int
+  +max_level() : int
+  +next_cost() : int
+  +is_maxed() : bool
+  +upgrade() : void
+  +mitigation(attack) : float {abstract}
+}
+class Firewall {
+  +mitigation(attack) : float
+}
+class RateLimiter {
+  +mitigation(attack) : float
+}
+class IDS {
+  +mitigation(attack) : float
+  +detection_probability() : float
+}
+class AutoBlock {
+  +mitigation(attack) : float
+  +should_block(event) : bool
+}
+class DefenseManager {
+  -_defenses : dict
+  +get(key) : Defense
+  +all() : list
+  +buy(key, treasury) : void
+  +total_mitigation(attack) : float
+  +coverage(attack_type) : float
+  +weakest_attack_type() : str
+}
+class Treasury {
+  -_credits : int
+  +credits() : int
+  +can_afford(cost) : bool
+  +earn(amount) : void
+  +spend(cost) : void
+}
+abstract class Attack {
+}
+class NetwatchError <<exception>> {
+}
+class InsufficientCreditsError <<exception>> {
+}
+Defense <|-- Firewall
+Defense <|-- RateLimiter
+Defense <|-- IDS
+Defense <|-- AutoBlock
+DefenseManager *-- "4" Defense : mengelola
+DefenseManager ..> Treasury : membayar dengan
+Defense ..> Attack : menghitung mitigasi
+Treasury ..> InsufficientCreditsError : melempar
+NetwatchError <|-- InsufficientCreditsError
+@enduml
