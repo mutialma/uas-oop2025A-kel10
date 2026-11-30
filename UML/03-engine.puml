@@ -1,0 +1,145 @@
+@startuml
+title Diagram Kelas: Engine Permainan
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+class GameSession {
+  -_day : int
+  -_tick : int
+  -_trust : float
+  -_running : bool
+  -_tags : list
+  -_stars : dict
+  -_events : list
+  -_alerts : list
+  +start_day() : void
+  +tick() : void
+  +block_event(event_id) : void
+  +investigate(alert_id) : str
+  +buy_upgrade(key) : void
+  +apply_decision(option) : void
+  +finish_day() : DayReport
+  +is_game_over() : bool
+  +uptime() : float
+  +security_score() : int
+}
+class Campaign {
+  -_chapters : list
+  -_story : list
+  +total_days() : int
+  +chapter_for(day) : Chapter
+  +story_for(day) : StoryBeat
+  +is_last_day(day) : bool
+}
+class Chapter <<dataclass>> {
+  +number : int
+  +name : str
+  +attack_types : list
+  +strategy : MantisStrategy
+  +briefing : str
+  +lesson : str
+}
+class StoryBeat <<dataclass>> {
+  +day : int
+  +title : str
+  +lines : list
+  +mantis_message : str
+  +decision : Decision
+}
+class Decision <<dataclass>> {
+  +speaker : str
+  +question : str
+  +options : list
+}
+class DecisionOption <<dataclass>> {
+  +title : str
+  +effect_text : str
+  +tag : str
+  +credits : int
+  +trust : int
+  +heal : int
+  +modifier : DayModifier
+  +reply : str
+}
+class DayModifier <<dataclass>> {
+  +damage_mult : float
+  +trust_loss_mult : float
+  +free_investigate : bool
+  +full_detection : bool
+  +label : str
+}
+class ThreatDetector {
+  +evaluate(event, ids, modifier) : Alert
+}
+class Alert <<dataclass>> {
+  +event_id : int
+  +tick : int
+  +label : str
+  +source_ip : str
+  +target_name : str
+  +confidence : int
+  +evidence : str
+  +investigated : bool
+  +is_true_positive : bool
+}
+class AnalyticsRecorder {
+  -_records : list
+  -_uptime_series : list
+  -_trust_series : list
+  +record_spawn(event) : void
+  +record_detect(event) : void
+  +record_block(event) : void
+  +record_damage(event, amount) : void
+  +sample(uptime, trust) : void
+  +build_report(day, stars) : DayReport
+}
+class EventRecord <<dataclass>> {
+  +event_id : int
+  +kind : str
+  +spawn_tick : int
+  +detect_tick : int
+  +block_tick : int
+  +damage : float
+  +is_legit : bool
+}
+class DayReport <<dataclass>> {
+  +day : int
+  +stars : int
+  +attacks : int
+  +blocked : int
+  +false_blocks : int
+  +min_uptime : float
+  +sla_met : bool
+  +insights : list
+}
+class Network
+class DefenseManager
+class Treasury
+class WaveGenerator
+GameSession *-- Network
+GameSession *-- DefenseManager
+GameSession *-- Treasury
+GameSession *-- Campaign
+GameSession *-- ThreatDetector
+GameSession *-- AnalyticsRecorder
+GameSession o-- "0..1" DayModifier : aktif hari ini
+GameSession o-- "0..*" Alert
+GameSession ..> WaveGenerator : meminta jadwal
+GameSession ..> DayReport : menghasilkan
+Campaign *-- "5" Chapter
+Campaign *-- "0..*" StoryBeat
+StoryBeat *-- "0..1" Decision
+Decision *-- "2" DecisionOption
+DecisionOption o-- "0..1" DayModifier
+ThreatDetector ..> Alert : membuat
+AnalyticsRecorder *-- "0..*" EventRecord
+AnalyticsRecorder ..> DayReport : membangun
+@enduml

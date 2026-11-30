@@ -1,0 +1,70 @@
+@startuml
+title Diagram Kelas: Misi Terminal
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+abstract class CommandValidator {
+  +matches(command, ip) : bool {abstract}
+}
+class ExactCommand {
+  -_accepted : set
+  +matches(command, ip) : bool
+}
+class PatternCommand {
+  -_regex : str
+  +matches(command, ip) : bool
+}
+class IpCommand {
+  -_prefix : str
+  +matches(command, ip) : bool
+}
+class TerminalStep <<dataclass>> {
+  +goal : str
+  +output : str
+  +explanation : str
+  +hint : str
+  +answer : str
+  +validator : CommandValidator
+}
+class TerminalMission <<dataclass>> {
+  +title : str
+  +summary : str
+  +ip_prefix : str
+  +steps : list
+}
+class TerminalSession {
+  -_mission : TerminalMission
+  -_step : int
+  -_hints_used : int
+  -_ip : str
+  +current_goal() : str
+  +submit(command) : TerminalResponse
+  +hint() : str
+  +skip() : void
+  +is_finished() : bool
+  +hints_used() : int
+}
+class TerminalResponse <<dataclass>> {
+  +accepted : bool
+  +output : str
+  +finished : bool
+}
+class InvalidCommandError <<exception>> {
+}
+CommandValidator <|-- ExactCommand
+CommandValidator <|-- PatternCommand
+CommandValidator <|-- IpCommand
+TerminalMission *-- "1..*" TerminalStep
+TerminalStep --> "1" CommandValidator : memvalidasi dengan
+TerminalSession o-- "1" TerminalMission
+TerminalSession ..> TerminalResponse : mengembalikan
+TerminalSession ..> InvalidCommandError : melempar
+@enduml

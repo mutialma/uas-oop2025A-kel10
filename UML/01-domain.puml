@@ -1,0 +1,106 @@
+@startuml
+title Diagram Kelas: Domain (Event Lalu Lintas dan Layanan)
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+abstract class TrafficEvent {
+  -_id : int
+  -_source_ip : str
+  -_target : ServiceNode
+  -_start_tick : int
+  -_duration : int
+  -_remaining : int
+  -_confidence : int
+  -_detected : bool
+  -_blocked : bool
+  +id() : int
+  +target() : ServiceNode
+  +is_blocked() : bool
+  +is_active() : bool
+  +advance() : void
+  +mark_detected() : void
+  +block() : void
+  +is_malicious() : bool {abstract}
+  +label() : str {abstract}
+  +evidence() : str {abstract}
+}
+abstract class Attack {
+  +is_malicious() : bool
+  +base_damage() : float {abstract}
+  +trust_penalty() : float {abstract}
+  +preferred_targets(services) : list {abstract}
+}
+class PortScan {
+  +base_damage() : float
+  +trust_penalty() : float
+  +preferred_targets(services) : list
+  +label() : str
+  +evidence() : str
+}
+class BruteForce {
+  +base_damage() : float
+  +trust_penalty() : float
+  +preferred_targets(services) : list
+  +label() : str
+  +evidence() : str
+}
+class DDoSFlood {
+  +base_damage() : float
+  +trust_penalty() : float
+  +preferred_targets(services) : list
+  +label() : str
+  +evidence() : str
+}
+class LegitTraffic {
+  +is_malicious() : bool
+  +label() : str
+  +evidence() : str
+}
+abstract class ServiceNode {
+  -_name : str
+  -_health : float
+  -_importance : float
+  +name() : str
+  +health() : float
+  +importance() : float
+  +is_down() : bool
+  +take_damage(amount) : void
+  +repair(amount) : void
+  +description() : str {abstract}
+}
+class PortalWarga {
+  +description() : str
+}
+class DatabaseKependudukan {
+  +description() : str
+}
+class LampuLaluLintas {
+  +description() : str
+}
+class Network {
+  -_services : dict
+  +services() : list
+  +get(key) : ServiceNode
+  +uptime() : float
+  +lowest_health() : float
+  +repair_all(amount) : void
+}
+TrafficEvent <|-- Attack
+TrafficEvent <|-- LegitTraffic
+Attack <|-- PortScan
+Attack <|-- BruteForce
+Attack <|-- DDoSFlood
+ServiceNode <|-- PortalWarga
+ServiceNode <|-- DatabaseKependudukan
+ServiceNode <|-- LampuLaluLintas
+Network *-- "3" ServiceNode : memiliki
+TrafficEvent "0..*" --> "1" ServiceNode : menyasar
+@enduml

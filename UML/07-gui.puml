@@ -1,0 +1,106 @@
+@startuml
+title Diagram Kelas: GUI
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+class NetwatchApp {
+  -_controller : GameController
+  -_panels : list
+  +build_layout() : void
+  +refresh(session) : void
+  +open_dialog(dialog) : void
+  +run() : void
+}
+abstract class Panel {
+  #_frame : ttk.Frame
+  +update_view(session) : void {abstract}
+}
+class MapCanvas {
+  -_canvas : tk.Canvas
+  +update_view(session) : void
+  -_draw_node(node) : void
+  -_draw_event(event) : void
+}
+class HudPanel {
+  +update_view(session) : void
+}
+class ThreatFeedPanel {
+  +update_view(session) : void
+  +on_block_click(event_id) : void
+  +on_investigate_click(alert_id) : void
+}
+class ShopPanel {
+  +update_view(session) : void
+  +on_buy_click(key) : void
+}
+abstract class ModalDialog {
+  #_window : tk.Toplevel
+  +show() : void
+  +close() : void
+  +build() : void {abstract}
+}
+class BriefingDialog {
+  +build() : void
+}
+class StoryDialog {
+  +build() : void
+  +on_choose(option) : void
+}
+class TerminalDialog {
+  +build() : void
+  +on_submit(command) : void
+}
+class DebriefDialog {
+  +build() : void
+  +on_answer_quiz(index) : void
+}
+class ResultDialog {
+  +build() : void
+}
+class GameController {
+  -_session : GameSession
+  -_view : NetwatchApp
+  -_repo : SaveRepository
+  -_content : ContentRepository
+  -_after_id : int
+  +start_new_campaign() : void
+  +resume_campaign() : void
+  +on_start_day() : void
+  +on_tick() : void
+  +on_block(event_id) : void
+  +on_investigate(alert_id) : void
+  +on_buy(key) : void
+  +on_decision(option) : void
+  +on_terminal_command(command) : void
+  +on_day_finished() : void
+}
+class GameSession
+class SaveRepository
+class ContentRepository
+class TerminalSession
+Panel <|-- MapCanvas
+Panel <|-- HudPanel
+Panel <|-- ThreatFeedPanel
+Panel <|-- ShopPanel
+ModalDialog <|-- BriefingDialog
+ModalDialog <|-- StoryDialog
+ModalDialog <|-- TerminalDialog
+ModalDialog <|-- DebriefDialog
+ModalDialog <|-- ResultDialog
+NetwatchApp *-- "4" Panel
+NetwatchApp ..> ModalDialog : membuka
+GameController "1" --> "1" NetwatchApp
+GameController "1" --> "1" GameSession
+GameController "1" --> "1" SaveRepository
+GameController "1" --> "1" ContentRepository
+GameController ..> TerminalSession : menjalankan
+Panel ..> GameSession : membaca status
+@enduml
