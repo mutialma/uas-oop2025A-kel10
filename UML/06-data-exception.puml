@@ -1,0 +1,78 @@
+@startuml
+title Diagram Kelas: Data dan Exception
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor #FDFDFD
+skinparam ClassBorderColor #1F3A5F
+skinparam ArrowColor #1F3A5F
+hide empty members
+top to bottom direction
+
+abstract class SaveRepository {
+  +save(data) : void {abstract}
+  +load() : SaveData {abstract}
+  +clear() : void {abstract}
+}
+class SqliteSaveRepository {
+  -_db_path : str
+  +save(data) : void
+  +load() : SaveData
+  +clear() : void
+  +save_report(report) : void
+}
+class JsonSaveRepository {
+  -_path : str
+  +save(data) : void
+  +load() : SaveData
+  +clear() : void
+}
+class SaveData <<dataclass>> {
+  +day : int
+  +credits : int
+  +trust : float
+  +health : dict
+  +levels : dict
+  +stars : dict
+  +tags : list
+  +pending_story : int
+  +modifier : DayModifier
+}
+class ContentRepository {
+  -_content_dir : str
+  +load_story() : list
+  +load_missions(day) : list
+  +load_quiz(day) : list
+}
+class QuizQuestion <<dataclass>> {
+  +prompt : str
+  +options : list
+  +correct_index : int
+  +explanation : str
+}
+class StoryBeat
+class TerminalMission
+class NetwatchError <<exception>> {
+}
+class InsufficientCreditsError <<exception>> {
+}
+class InvalidCommandError <<exception>> {
+}
+class InvalidActionError <<exception>> {
+}
+class SaveCorruptedError <<exception>> {
+}
+SaveRepository <|-- SqliteSaveRepository
+SaveRepository <|-- JsonSaveRepository
+SaveRepository ..> SaveData : menyimpan dan memuat
+SaveRepository ..> SaveCorruptedError : melempar
+ContentRepository ..> StoryBeat : memuat
+ContentRepository ..> TerminalMission : memuat
+ContentRepository ..> QuizQuestion : memuat
+NetwatchError <|-- InsufficientCreditsError
+NetwatchError <|-- InvalidCommandError
+NetwatchError <|-- InvalidActionError
+NetwatchError <|-- SaveCorruptedError
+@enduml
