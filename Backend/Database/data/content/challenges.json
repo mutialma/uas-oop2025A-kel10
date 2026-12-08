@@ -1,0 +1,30 @@
+[
+ {
+  "text": "Selesaikan hari tanpa memakai Selidiki",
+  "reward": 40
+ },
+ {
+  "text": "Jangan biarkan layanan menerima kerusakan sama sekali",
+  "reward": 60
+ },
+ {
+  "text": "Blokir minimal 3 serangan nyata",
+  "reward": 40
+ },
+ {
+  "text": "Selesaikan misi terminal tanpa hint",
+  "reward": 35
+ },
+ {
+  "text": "Akhiri hari dengan sisa credits minimal 60",
+  "reward": 30
+ },
+ {
+  "text": "Jaga kepercayaan publik tetap 100%",
+  "reward": 50
+ },
+ {
+  "text": "Selesaikan hari tanpa Auto-Block",
+  "reward": 30
+ }
+]

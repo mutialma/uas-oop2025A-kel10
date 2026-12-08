@@ -1,0 +1,65 @@
+from Backend.Controller.analytics import LABEL
+from Backend.Controller.session import NEED
+from .base import ModalDialog
+from .recap import RecapChart
+
+
+class DebriefDialog(ModalDialog):
+    def __init__(self, parent, session, on_next):
+        super().__init__(parent, "Debrief", 700, 720)
+        s, r, st = session, session.result, session.stats
+        self._s, self._next = s, on_next
+        ch = s.chapter
+        self.heading("Kota Arunika Selamat!" if r.won_campaign else f"Debrief Hari {s.day}: {ch.name}")
+        self.stars(r.stars)
+        self.row("Serangan", st.attacks)
+        self.row("Diblokir", st.stopped)
+        self.row("Lolos / dimitigasi", st.mitigated)
+        self.row("Salah blokir", st.false_blocks)
+        self.row("Uptime / Kepercayaan", f"{r.uptime}% / {r.trust}%")
+        self.row("SLA uptime 70%", f"{'Terpenuhi' if st.min_uptime >= 70 else 'Dilanggar'} (terendah {st.min_uptime}%)")
+        self.subheading("Rekap Analitik")
+        self.widget(RecapChart(self._text, s))
+        self.para("Lingkaran putih: alert terdeteksi. Tanda silang: kamu atau Auto-Block memblokir. "
+                  "Garis tebal: uptime. Garis putus-putus: kepercayaan.", muted=True)
+        for line in r.insights:
+            self.card("", line)
+        self.subheading("Hasil Misi")
+        for text, ok in r.quests:
+            self.card("✔" if ok else "✘", text, "good" if ok else "bad")
+        self.card("★" if r.challenge_ok else "☆",
+                  f"Tantangan: {r.challenge_text} " + (f"+{r.challenge_reward} credits" if r.challenge_ok else "(belum tercapai)"))
+        self.para(f"Bonus misi: +{r.quest_bonus} credits")
+        self.card("Sasha", ch.concept)
+        if s.adapt:
+            a = s.adapt
+            self.card("MANTIS beradaptasi", f"karena {LABEL[a.strong]} sudah rapat, {a.shifted} serangan dialihkan ke "
+                      f"{LABEL[a.weak]}. Pelajaran: satu lapis pertahanan tidak cukup. Tambahkan {NEED[a.weak]} "
+                      "agar tidak ada celah yang bisa dibidik.", "bad")
+        elif s.day >= 2 and not ch.sequential:
+            self.card("Pertahanan seimbang", "MANTIS tidak menemukan celah untuk dialihkan hari ini.")
+        verdict = ("Layanan kota mulus, terima kasih." if r.stars == 3 else
+                   "Cukup baik, tapi warga sempat mengeluh." if r.stars == 2 else
+                   "Ini tidak bisa terus begini. Perkuat pertahanan kita.")
+        self.card("Pak Darma", verdict + ("" if r.won_campaign else f" Anggaran besok: +{r.next_budget} credits."))
+        self.subheading("Kuis Cepat")
+        self.para(s.quiz.question)
+        self._feedback_at = self._text.index("end-1c")
+        self._quiz_buttons = [self.option_button(o, lambda i=i: self._answer(i)) for i, o in enumerate(s.quiz.options)]
+        self._fb_mark = "fb"
+        self._text.insert("end", "\n")
+        self._text.mark_set(self._fb_mark, "end-1c")
+        self._text.mark_gravity(self._fb_mark, "left")
+        self.add_button("Lihat Akhir Cerita" if r.won_campaign else f"Lanjut ke Hari {s.day + 1}", on_next)
+        self.lock()
+
+    def _answer(self, i):
+        if self._s.quiz_answer is not None:
+            return
+        ok = self._s.answer_quiz(i)
+        for b in self._quiz_buttons:
+            b.configure(state="disabled")
+        self.unlock()
+        msg = ("Benar! +10 credits. " if ok else "Belum tepat. ") + self._s.quiz.explanation
+        self._text.insert(self._fb_mark, msg + "\n", ("card", "good" if ok else "warn"))
+        self.lock()

@@ -1,0 +1,9 @@
+[
+ "Tingkatkan Firewall ke Level 2",
+ "Tingkatkan Firewall ke Level 3",
+ "Pasang Rate Limiter",
+ "Tingkatkan IDS ke Level 2 agar alert lebih cepat",
+ "Rate Limiter Level 2 untuk menahan banjir",
+ "Hentikan scan, brute force, dan DDoS dengan blokir",
+ "Tidak ada layanan yang runtuh (health minimal 20%)"
+]

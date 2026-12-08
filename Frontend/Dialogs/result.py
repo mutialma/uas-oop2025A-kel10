@@ -1,0 +1,59 @@
+from .base import ModalDialog
+
+
+class FailDialog(ModalDialog):
+    def __init__(self, parent, session, on_retry, on_restart, on_levels):
+        super().__init__(parent, "Misi Gagal", 700, 640)
+        self.configure(bg="#3a1a22")
+        self.heading("Misi Gagal")
+        why = "Layanan kota padam total." if session.uptime <= 10 else "Kepercayaan publik habis."
+        self.para(f"{why} MANTIS menang kali ini.")
+        from .recap import RecapChart
+        self.subheading("Rekap Analitik")
+        self.widget(RecapChart(self._text, session))
+        for line in session.recorder.insights({n.service_id: n.name for n in session.network}):
+            self.card("", line)
+        self.lock()
+        self.add_button(f"Ulangi Hari {session.day}", lambda: (self.close(), on_retry()))
+        self.add_button("Mulai dari Awal", lambda: (self.close(), on_restart()), ghost=True)
+        self.add_button("Pilih Level", lambda: (self.close(), on_levels()), ghost=True)
+
+
+class EndingDialog(ModalDialog):
+    def __init__(self, parent, session, on_again, on_levels):
+        super().__init__(parent, "Tamat", 700, 700)
+        s, c = session, session.campaign
+        end = s.ending()
+        self.heading(f"Tamat: {end.title}")
+        self.para("Festival Arunika usai. MANTIS gagal mematikan kota dalam 7 hari.", muted=True)
+        for d in range(1, 8):
+            k = c.stars.get(d, 0)
+            self.row(f"Hari {d} · {s.content.chapter(d).name}", ("★" * k + "☆" * (3 - k)) if k else "–")
+        self.row("Uptime / Kepercayaan / Score", f"{s.uptime}% / {round(s.trust)}% / {s.score}")
+        for who, txt in end.lines:
+            self.card(who, txt)
+        name, line = c.leaning()
+        if name:
+            self.card(name, line)
+        self.mantis(end.mantis)
+        self.subheading("Yang Kamu Pelajari")
+        for ch in s.content.chapters:
+            self.card(ch.name, ch.concept)
+        self.lock()
+        self.add_button("Main Lagi", lambda: (self.close(), on_again()))
+        self.add_button("Pilih Level", lambda: (self.close(), on_levels()), ghost=True)
+
+
+class LevelMenuDialog(ModalDialog):
+    def __init__(self, parent, session, best, can_resume, on_level, on_resume):
+        super().__init__(parent, "Pilih Level", 560, 520, closable=True)
+        self.heading("Pilih Level")
+        self.para("Pilih hari mana pun. Level yang lebih tinggi dimulai dengan credits dan pertahanan awal yang lebih besar.", muted=True)
+        if can_resume:
+            self.option_button("Lanjutkan Campaign", lambda: (self.close(), on_resume()))
+        for d in range(1, 8):
+            k = best.get(d, 0)
+            self.option_button(f"Hari {d} · {session.content.chapter(d).name}     {'★' * k}{'☆' * (3 - k)}",
+                               lambda d=d: (self.close(), on_level(d)))
+        self.lock()
+        self.add_button("Kembali", self.close, ghost=True)

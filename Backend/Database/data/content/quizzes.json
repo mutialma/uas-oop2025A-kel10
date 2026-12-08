@@ -1,0 +1,226 @@
+[
+ [
+  {
+   "question": "Apa ciri paling khas port scanning?",
+   "options": [
+    "Satu IP menyentuh banyak port berbeda dalam waktu singkat",
+    "Satu pengguna mengunduh file besar",
+    "Server kehabisan listrik"
+   ],
+   "answer": 0,
+   "explanation": "Scan memetakan port yang terbuka, jadi polanya melebar ke banyak port, bukan satu layanan."
+  },
+  {
+   "question": "Port 3306 terbuka ke publik. Apa risikonya?",
+   "options": [
+    "Database bisa dicoba diakses langsung dari internet",
+    "Website menjadi lebih cepat",
+    "Tidak ada risiko"
+   ],
+   "answer": 0,
+   "explanation": "Layanan internal yang terpapar ke publik memperluas permukaan serangan."
+  },
+  {
+   "question": "Tool apa yang umum dipakai untuk melihat port yang sedang listening?",
+   "options": [
+    "ss atau netstat",
+    "Paint",
+    "Kalkulator"
+   ],
+   "answer": 0,
+   "explanation": "ss dan netstat menampilkan soket dan port yang sedang listening."
+  }
+ ],
+ [
+  {
+   "question": "Praktik firewall mana yang mengurangi permukaan serangan?",
+   "options": [
+    "Membuka semua port agar mudah diakses",
+    "Menutup port yang tidak dipakai (default-deny)",
+    "Mematikan semua log"
+   ],
+   "answer": 1,
+   "explanation": "Port yang tertutup tidak bisa dicoba masuk. Default-deny hanya mengizinkan yang memang dibutuhkan."
+  },
+  {
+   "question": "Apa arti prinsip least privilege pada firewall?",
+   "options": [
+    "Izinkan hanya akses minimum yang dibutuhkan",
+    "Izinkan semua akses agar praktis",
+    "Blokir semua tanpa kecuali, termasuk admin"
+   ],
+   "answer": 0,
+   "explanation": "Akses dibuka seperlunya agar dampak penyalahgunaan kecil."
+  },
+  {
+   "question": "Mengapa database sebaiknya tidak diakses langsung dari internet?",
+   "options": [
+    "Karena itu data sensitif dan target utama penyerang",
+    "Karena database tidak butuh jaringan",
+    "Karena database selalu aman"
+   ],
+   "answer": 0,
+   "explanation": "Data sensitif sebaiknya hanya dijangkau dari jaringan internal atau lewat aplikasi."
+  }
+ ],
+ [
+  {
+   "question": "Kontrol apa yang paling membantu menghambat brute force login?",
+   "options": [
+    "Rate limiting atau lockout, plus MFA",
+    "Memperbesar font halaman login",
+    "Membagikan kata sandi ke seluruh tim"
+   ],
+   "answer": 0,
+   "explanation": "Membatasi percobaan dan menambah faktor kedua membuat tebakan massal tidak efektif."
+  },
+  {
+   "question": "Mana kata sandi yang lebih kuat?",
+   "options": [
+    "Kalimat panjang unik dengan kombinasi karakter",
+    "123456",
+    "Nama sendiri"
+   ],
+   "answer": 0,
+   "explanation": "Panjang dan keunikan membuat tebakan massal jauh lebih sulit."
+  },
+  {
+   "question": "Apa fungsi autentikasi dua faktor (MFA)?",
+   "options": [
+    "Meminta bukti kedua selain kata sandi",
+    "Menyimpan kata sandi di kertas",
+    "Menghapus akun lama"
+   ],
+   "answer": 0,
+   "explanation": "Walau kata sandi tertebak, penyerang masih butuh faktor kedua."
+  }
+ ],
+ [
+  {
+   "question": "Bagaimana membedakan DDoS dari lonjakan trafik Festival?",
+   "options": [
+    "Dari warna alert saja",
+    "Lihat polanya: request identik dan hanya sedikit yang menyelesaikan transaksi",
+    "Semua lonjakan pasti serangan"
+   ],
+   "answer": 1,
+   "explanation": "Pengguna sah beragam dan menyelesaikan transaksi. Banjir request palsu cenderung seragam dan tidak menyelesaikan apa pun."
+  },
+  {
+   "question": "Apa tujuan utama rate limiting?",
+   "options": [
+    "Membatasi jumlah request per waktu agar layanan tidak kewalahan",
+    "Mempercepat internet",
+    "Menyembunyikan IP server"
+   ],
+   "answer": 0,
+   "explanation": "Pembatasan laju menjaga kapasitas untuk pengguna sah."
+  },
+  {
+   "question": "Apa ciri lonjakan trafik sah dibanding serangan?",
+   "options": [
+    "Pola beragam dan banyak transaksi selesai",
+    "Request identik tanpa transaksi",
+    "Semua berasal dari satu IP"
+   ],
+   "answer": 0,
+   "explanation": "Pengguna nyata berperilaku beragam dan menyelesaikan tujuan mereka."
+  }
+ ],
+ [
+  {
+   "question": "Mengapa memblokir otomatis tanpa verifikasi berisiko?",
+   "options": [
+    "Bisa memblokir pengguna sah (false positive)",
+    "Membuat internet lebih lambat selalu",
+    "Tidak ada risiko sama sekali"
+   ],
+   "answer": 0,
+   "explanation": "Deteksi tidak sempurna. Blokir otomatis yang salah memutus layanan warga dan merusak kepercayaan."
+  },
+  {
+   "question": "Apa itu false positive pada deteksi?",
+   "options": [
+    "Trafik sah yang dianggap serangan",
+    "Serangan yang tidak terdeteksi",
+    "Alert yang sangat cepat"
+   ],
+   "answer": 0,
+   "explanation": "False positive bisa membuat pengguna sah ikut terblokir."
+  },
+  {
+   "question": "Apa fungsi utama fail2ban?",
+   "options": [
+    "Memblokir IP yang berulang kali gagal login berdasarkan log",
+    "Mempercepat download",
+    "Mencadangkan database"
+   ],
+   "answer": 0,
+   "explanation": "fail2ban membaca log lalu memasang blokir sementara pada IP mencurigakan."
+  }
+ ],
+ [
+  {
+   "question": "Mengapa alert kecil perlu dikorelasikan dengan alert lain?",
+   "options": [
+    "Karena alert kecil selalu palsu",
+    "Bisa jadi bagian dari rangkaian serangan bertahap",
+    "Supaya log menjadi lebih pendek"
+   ],
+   "answer": 1,
+   "explanation": "Scan kecil hari ini bisa menjadi pembuka brute force besok. Pola baru terlihat saat alert dihubungkan."
+  },
+  {
+   "question": "Mengapa log dari banyak sistem dikumpulkan di satu tempat?",
+   "options": [
+    "Agar jejak serangan di banyak sistem bisa dikorelasikan",
+    "Agar disk cepat penuh",
+    "Agar tidak ada yang membacanya"
+   ],
+   "answer": 0,
+   "explanation": "Korelasi lintas log mengungkap rangkaian yang tidak terlihat dari satu sumber."
+  },
+  {
+   "question": "Urutan umum serangan bertahap?",
+   "options": [
+    "Pengintaian, akses, lalu dampak",
+    "Dampak, akses, lalu pengintaian",
+    "Hanya satu langkah"
+   ],
+   "answer": 0,
+   "explanation": "Penyerang biasanya memetakan target dulu, menembus akses, lalu merusak atau mencuri."
+  }
+ ],
+ [
+  {
+   "question": "Apa arti defense in depth?",
+   "options": [
+    "Mengandalkan satu firewall paling mahal",
+    "Menggabungkan beberapa lapis kontrol: pencegahan, deteksi, dan respons",
+    "Menonaktifkan semua layanan"
+   ],
+   "answer": 1,
+   "explanation": "Jika satu lapis gagal, lapis lain masih menahan. Itu sebabnya satu kontrol saja tidak cukup."
+  },
+  {
+   "question": "Kapan aturan firewall sebaiknya ditinjau?",
+   "options": [
+    "Secara berkala dan setelah perubahan besar",
+    "Tidak pernah",
+    "Hanya saat kota padam"
+   ],
+   "answer": 0,
+   "explanation": "Aturan usang bisa menjadi celah, jadi audit rutin itu penting."
+  },
+  {
+   "question": "Apa manfaat rencana respons insiden?",
+   "options": [
+    "Tim tahu langkah yang harus dilakukan saat serangan terjadi",
+    "Menghapus kebutuhan firewall",
+    "Membuat serangan berhenti sendiri"
+   ],
+   "answer": 0,
+   "explanation": "Respons yang terencana mempercepat penanganan dan mengurangi kerusakan."
+  }
+ ]
+]

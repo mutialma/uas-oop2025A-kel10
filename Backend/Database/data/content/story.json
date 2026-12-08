@@ -1,0 +1,86 @@
+[
+ {
+  "title": "Malam setelah Hari 1",
+  "lines": [
+   [
+    "Sasha",
+    "Log gateway mendadak sepi. Itu bukan tanda aman: scanner MANTIS berhenti karena peta jaringan kita sudah lengkap."
+   ],
+   [
+    "Pak Darma",
+    "Saya tambah anggaran. Tapi ingat, yang saya pantau hanya satu angka: uptime layanan warga."
+   ]
+  ],
+  "mantis": "Kami sudah menghitung semua pintu Arunika. Sekarang tinggal mencari kuncinya."
+ },
+ {
+  "title": "Dini hari, Hari 3",
+  "lines": [
+   [
+    "Sasha",
+    "Ada ribuan percobaan login ke DB Kependudukan sejak pukul tiga. Mereka tidak mengetuk lagi, mereka menebak kuncinya."
+   ],
+   [
+    "Pak Darma",
+    "Festival dibuka besok. Portal tidak boleh ditutup, apa pun alasannya."
+   ]
+  ],
+  "mantis": "Kata sandi manusia itu kebiasaan, bukan rahasia. Kami hanya perlu sabar."
+ },
+ {
+  "title": "Pembukaan Festival Arunika",
+  "lines": [
+   [
+    "Pak Darma",
+    "Lihat jalanan itu, penuh warga! Trafik portal naik berlipat. Jaga semuanya tetap hidup."
+   ],
+   [
+    "Sasha",
+    "Hati-hati. Keramaian Festival adalah tempat bersembunyi yang bagus. Pakai Selidiki sebelum memblokir."
+   ]
+  ],
+  "mantis": "Di tengah ribuan orang, siapa yang akan menghitung satu banjir kecil?"
+ },
+ {
+  "title": "Malam Hari 4",
+  "lines": [
+   [
+    "Sasha",
+    "Lonjakan trafik belum turun dan polanya berubah. MANTIS sedang menguji seberapa banyak yang bisa kita tahan."
+   ],
+   [
+    "Pak Darma",
+    "Lampu lalu lintas sempat berkedip tadi sore. Jangan sampai terulang."
+   ]
+  ],
+  "mantis": "Setiap pertahanan punya batas. Kami hanya mencari batasmu."
+ },
+ {
+  "title": "Hari 6: sebuah pola",
+  "lines": [
+   [
+    "Sasha",
+    "Aku mencocokkan arsip kita. IP yang sama muncul di scan hari pertama, brute force hari ketiga, dan banjir request kemarin. Ini rangkaian yang terencana."
+   ],
+   [
+    "Sasha",
+    "Serangan hari ini akan bertahap: scan, brute force, lalu DDoS sebagai pengalih. Baca urutannya."
+   ]
+  ],
+  "mantis": "Kamu mulai melihat benangnya. Terlambat."
+ },
+ {
+  "title": "Malam sebelum puncak Festival",
+  "lines": [
+   [
+    "Pak Darma",
+    "Besok malam seluruh kota berkumpul di alun-alun. Kalau jaringan padam, mereka akan ingat siapa yang bertanggung jawab."
+   ],
+   [
+    "Sasha",
+    "Kamu sudah melewati semuanya satu per satu. Besok semuanya datang sekaligus. Percaya pada lapisan pertahananmu."
+   ]
+  ],
+  "mantis": "Besok malam, kota ini gelap."
+ }
+]

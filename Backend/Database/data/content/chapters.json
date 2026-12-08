@@ -1,0 +1,91 @@
+[
+ {
+  "name": "Recon",
+  "attack_types": [
+   "scan"
+  ],
+  "sequential": false,
+  "say": "Selamat datang di SOC. MANTIS mulai memetakan jaringan kita lewat port scanning. Perkuat Firewall dan blokir IP pemindai.",
+  "concept": "Reconnaissance: penyerang memetakan port terbuka sebelum menyerang.",
+  "lesson": {
+   "intro": "Hari pertama Arunika Grid. Log gateway menunjukkan seseorang mengetuk banyak pintu sekaligus: MANTIS sedang mengintai sebelum menyerang.",
+   "points": [
+    "Port scanning: penyerang mengirim paket ke banyak port untuk mencari layanan yang terbuka dan bisa dimasuki.",
+    "Satu IP menyentuh banyak port berbeda dalam waktu singkat, dengan paket kecil dan tanpa sesi yang lengkap.",
+    "Firewall dengan prinsip default-deny, tutup port yang tidak dipakai, dan IDS untuk mengenali pola scan."
+   ]
+  }
+ },
+ {
+  "name": "Credential Siege",
+  "attack_types": [
+   "brute"
+  ],
+  "sequential": false,
+  "say": "Mereka menebak kata sandi DB Kependudukan. Rate limiter dan blokir IP adalah kuncinya.",
+  "concept": "Credential attack: tebakan kredensial berulang, dilawan dengan rate limiting dan pemblokiran IP.",
+  "lesson": {
+   "intro": "Setelah memetakan jaringan, MANTIS menyasar gerbang login DB Kependudukan dan mencoba ribuan kombinasi kata sandi.",
+   "points": [
+    "Brute force: mencoba kombinasi username dan kata sandi berulang kali sampai ada yang berhasil.",
+    "Banyak login gagal beruntun dalam waktu singkat, sering dengan username yang berganti-ganti.",
+    "Rate limiting atau lockout sementara, autentikasi dua faktor (MFA), kata sandi kuat, dan blokir IP pelaku."
+   ]
+  }
+ },
+ {
+  "name": "Flood",
+  "attack_types": [
+   "ddos"
+  ],
+  "sequential": false,
+  "say": "Trafik membludak ke portal dan lampu lalu lintas. Jaga uptime, tapi awas: warga Festival juga ramai, jangan salah blokir.",
+  "concept": "Volumetric DDoS: banjir request menghabiskan kapasitas layanan.",
+  "lesson": {
+   "intro": "Festival Arunika dimulai dan trafik melonjak. Di antara ribuan warga, MANTIS menyelipkan banjir request ke Portal dan lampu lalu lintas.",
+   "points": [
+    "DDoS: membanjiri layanan dengan request sampai pengguna yang sah tidak terlayani.",
+    "Lonjakan mendadak dengan pola request identik dan sangat sedikit transaksi yang selesai. Lonjakan warga yang sah polanya beragam dan transaksinya selesai. Gunakan Selidiki untuk melihat buktinya.",
+    "Rate limiting, filter di tepi jaringan, kapasitas cadangan, dan blokir sumber yang terbukti berbahaya, bukan semua yang ramai."
+   ]
+  }
+ },
+ {
+  "name": "Kill Chain",
+  "attack_types": [
+   "scan",
+   "brute",
+   "ddos"
+  ],
+  "sequential": true,
+  "say": "Mereka bergerak bertahap: scan, brute force, lalu DDoS sebagai pengalih. Baca polanya.",
+  "concept": "Multi-stage attack: serangan bertahap menyembunyikan tujuan sebenarnya.",
+  "lesson": {
+   "intro": "Sasha menemukan pola: scan, lalu brute force, lalu DDoS sebagai pengalih. Serangan ini punya urutan, dan kamu harus membacanya.",
+   "points": [
+    "Serangan bertahap: pengintaian, lalu pembobolan akses, lalu serangan pengalih atau perusak.",
+    "Satu alert kecil bisa jadi bagian dari rangkaian. Hubungkan alert yang datang berurutan dari sumber yang berkaitan.",
+    "Korelasikan alert, pasang pertahanan berlapis, dan jangan menunggu dampak besar untuk bereaksi."
+   ]
+  }
+ },
+ {
+  "name": "Blackout",
+  "attack_types": [
+   "scan",
+   "brute",
+   "ddos"
+  ],
+  "sequential": false,
+  "say": "Ini dia. MANTIS menyerang semua node sekaligus. Pakai semua yang kita punya.",
+  "concept": "Serangan terkoordinasi menguji semua lapisan pertahanan sekaligus.",
+  "lesson": {
+   "intro": "Malam sebelum puncak Festival. MANTIS melepas semua serangannya sekaligus. Ini ujian terakhir pertahananmu.",
+   "points": [
+    "Defense in depth: tidak ada satu kontrol yang cukup, jadi pencegahan, deteksi, dan respons dipakai bersama.",
+    "Beberapa jenis serangan datang bersamaan dan saling menutupi.",
+    "Seimbangkan kecepatan dan ketepatan: Auto-Block cepat, tetapi bisa memblokir pengguna sah (false positive)."
+   ]
+  }
+ }
+]
