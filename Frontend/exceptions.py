@@ -1,12 +1,12 @@
-"""Hierarki exception khusus NETWATCH."""
+
 
 
 class NetwatchError(Exception):
-    """Kelas dasar semua kesalahan aplikasi."""
+    pass
 
 
 class InsufficientCreditsError(NetwatchError):
-    """Security Credits tidak cukup untuk aksi yang diminta."""
+
 
     def __init__(self, needed: int, available: int):
         super().__init__(f"Credits kurang: butuh {needed}, tersedia {available}")
@@ -15,32 +15,32 @@ class InsufficientCreditsError(NetwatchError):
 
 
 class InvalidActionError(NetwatchError):
-    """Aksi tidak valid pada keadaan permainan saat ini."""
+    pass
 
 
 class MaxLevelError(InvalidActionError):
-    """Pertahanan sudah berada di level maksimum."""
+    pass
 
 
 class ContentError(NetwatchError):
-    """Berkas konten JSON hilang atau formatnya salah."""
+    pass
 
 
 class SaveFileError(NetwatchError):
-    """Berkas atau basis data simpanan tidak dapat dibaca atau ditulis."""
+    pass
 
 
 class AuthError(NetwatchError):
-    """Kesalahan pendaftaran atau login."""
+    pass
 
 
 class InvalidInputError(AuthError):
-    """Username atau kata sandi tidak memenuhi aturan."""
+    pass
 
 
 class UsernameTakenError(AuthError):
-    """Username sudah dipakai."""
+    pass
 
 
 class InvalidCredentialsError(AuthError):
-    """Username atau kata sandi salah."""
+    pass
