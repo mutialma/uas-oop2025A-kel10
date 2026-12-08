@@ -1,5 +1,5 @@
-"""Pola Strategy: cara MANTIS memilih jenis dan target serangan."""
 from __future__ import annotations
+
 
 import math
 import random
@@ -27,12 +27,12 @@ def pick_target(kind: str, final_chapter: bool, rng: random.Random) -> str:
 
 
 class MantisStrategy(ABC):
-    """Kontrak: mengisi `type` dan `target` pada daftar WaveSpec."""
+
 
     @abstractmethod
     def assign(self, waves: list, attack_types: List[str], defenses: DefenseManager,
                final_chapter: bool, rng: random.Random) -> Optional[AdaptInfo]:
-        ...
+        pass
 
 
 class RandomStrategy(MantisStrategy):
@@ -44,7 +44,7 @@ class RandomStrategy(MantisStrategy):
 
 
 class KillChainStrategy(MantisStrategy):
-    """Bab Kill Chain: urutan scan, brute force, lalu DDoS sebagai pengalih."""
+
 
     def assign(self, waves, attack_types, defenses, final_chapter, rng):
         n = len(waves)
@@ -55,7 +55,7 @@ class KillChainStrategy(MantisStrategy):
 
 
 class AdaptiveStrategy(RandomStrategy):
-    """Membaca pertahanan pemain lalu mengalihkan ~40% gelombang ke jenis terlemah."""
+    
 
     GAP = 0.25
     SHIFT = 0.4

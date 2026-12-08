@@ -1,10 +1,10 @@
-"""Pertahanan bertingkat. Defense abstrak; tiap turunan menghitung mitigasinya sendiri."""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Dict, List
 
 from Frontend.exceptions import MaxLevelError
+
 
 
 class Defense(ABC):
@@ -32,7 +32,7 @@ class Defense(ABC):
         self._level = max(0, min(self.max_level, int(level)))
 
     def upgrade(self) -> int:
-        """Naikkan satu level dan kembalikan biayanya (pembayaran ada di DefenseManager)."""
+
         cost = self.next_cost
         if cost is None:
             raise MaxLevelError(f"{self.name} sudah level maksimum")
@@ -41,7 +41,7 @@ class Defense(ABC):
 
     @abstractmethod
     def mitigation(self, attack_kind: str) -> float:
-        """Fraksi kerusakan yang ditahan terhadap jenis serangan tertentu."""
+        pass
 
 
 class Firewall(Defense):
@@ -83,7 +83,7 @@ class AutoBlock(Defense):
 
 
 class DefenseManager:
-    """Mengelola keempat pertahanan dan pembayarannya lewat Treasury."""
+
 
     def __init__(self):
         self._defs: Dict[str, Defense] = {d.key: d for d in (Firewall(), RateLimiter(), IDS(), AutoBlock())}
@@ -121,7 +121,7 @@ class DefenseManager:
         return sum(d.mitigation(attack_kind) for d in self._defs.values())
 
     def purchase(self, key: str, treasury) -> None:
-        """Bayar lalu naikkan level; melempar InsufficientCreditsError/MaxLevelError."""
+
         d = self._defs[key]
         cost = d.next_cost
         if cost is None:

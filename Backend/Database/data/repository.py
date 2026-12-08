@@ -1,4 +1,3 @@
-"""Penyimpanan progres. SaveRepository abstrak; JSON dan SQLite adalah implementasinya."""
 from __future__ import annotations
 
 import json
@@ -13,7 +12,6 @@ from Frontend.exceptions import SaveFileError
 
 @dataclass
 class SaveData:
-    """Satu kampanye yang bisa dilanjutkan, plus bintang terbaik tiap hari."""
     day: int = 1
     credits: int = 80
     trust: float = 100.0

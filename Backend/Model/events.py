@@ -1,18 +1,17 @@
-"""Hierarki lalu lintas jaringan: TrafficEvent -> Attack -> PortScan/BruteForce/DDoSFlood,
-dan LegitTraffic sebagai sumber false positive."""
 from __future__ import annotations
+
 
 import random
 from abc import ABC, abstractmethod
 
 
-class TrafficEvent(ABC):
-    """Satu kejadian lalu lintas yang terlihat oleh sensor jaringan."""
 
+class TrafficEvent(ABC):
+
+#kode satu kejadian di lalu lintas yang terlihat oleh sensor jaringan
     kind = "event"
     label = "Trafik"
     hostile = False
-
     def __init__(self, event_id: int, ip: str, target: str, start: int,
                  duration: int, confidence: int):
         self._id = event_id
@@ -29,7 +28,7 @@ class TrafficEvent(ABC):
         self.will_detect = False
         self.detect_at = 0
 
-    # --- properti baca-saja (enkapsulasi) ---
+
     @property
     def id(self) -> int:
         return self._id
@@ -84,10 +83,10 @@ class TrafficEvent(ABC):
 
     @property
     def progress(self) -> float:
-        """Posisi 0..1 sepanjang jalur menuju target (dipakai peta)."""
+    
         return (self._duration - self._left) / self._duration
 
-    # --- perilaku ---
+    # perilaku
     def advance(self) -> None:
         if not self._blocked:
             self._left -= 1
@@ -102,9 +101,10 @@ class TrafficEvent(ABC):
         self._investigated = True
         self._evidence = self.make_evidence(rng)
 
+
     @abstractmethod
     def make_evidence(self, rng: random.Random) -> str:
-        """Bukti yang tampil setelah pemain memilih Selidiki."""
+        pass
 
     def alert_title(self) -> str:
         return self.label
@@ -123,7 +123,6 @@ class LegitTraffic(TrafficEvent):
 
 
 class Attack(TrafficEvent):
-    """Serangan nyata. Turunan menentukan kerusakan dasar dan jenis mitigasinya."""
 
     hostile = True
     base_damage = 1.0
@@ -176,5 +175,5 @@ ATTACK_KINDS = ("scan", "brute", "ddos")
 
 
 def make_event(kind: str, **kwargs) -> TrafficEvent:
-    """Pabrik sederhana: membuat event dari string jenisnya."""
     return _REGISTRY[kind](**kwargs)
+

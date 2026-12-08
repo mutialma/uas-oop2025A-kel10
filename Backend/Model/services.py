@@ -1,11 +1,11 @@
-"""Layanan kota dan jaringan yang menyusunnya."""
 from __future__ import annotations
 
 from typing import Dict, Iterator
 
 
+
 class ServiceNode:
-    """Layanan kota dengan kesehatan 0..100."""
+
 
     service_id = "service"
     name = "Layanan"
@@ -51,7 +51,7 @@ class TrafficLightService(ServiceNode):
 
 
 class Network:
-    """Kumpulan layanan; menghitung uptime gabungan."""
+    
 
     def __init__(self):
         self._services: Dict[str, ServiceNode] = {

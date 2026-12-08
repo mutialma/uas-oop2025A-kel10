@@ -1,5 +1,5 @@
-"""Anggaran Security Credits."""
 from Frontend.exceptions import InsufficientCreditsError
+
 
 
 class Treasury:
@@ -26,7 +26,7 @@ class Treasury:
         self._balance -= int(amount)
 
     def adjust(self, delta: int) -> None:
-        """Perubahan dari keputusan cerita (boleh positif atau negatif, tidak di bawah nol)."""
+        
         self._balance = max(0, self._balance + int(delta))
 
     def set(self, value: int) -> None:
