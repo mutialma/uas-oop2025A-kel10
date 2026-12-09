@@ -17,7 +17,9 @@ class ModalDialog(tk.Toplevel):
         px, py = parent.winfo_rootx(), parent.winfo_rooty()
         pw, ph = parent.winfo_width(), parent.winfo_height()
         self.geometry(f"{width}x{height}+{px + max(0, (pw - width) // 2)}+{py + max(0, (ph - height) // 3)}")
-        if not closable:
+        if closable:
+            self.protocol("WM_DELETE_WINDOW", self.close)
+        else:
             self.protocol("WM_DELETE_WINDOW", lambda: None)
         self._width = width
         self._text = tk.Text(self, bg=theme.PANEL, fg=theme.TEXT, relief="flat", wrap="word", padx=16, pady=12,

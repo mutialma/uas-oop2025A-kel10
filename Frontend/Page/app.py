@@ -12,6 +12,10 @@ class NetwatchApp(tk.Tk):
         self.title("NETWATCH · Operation Blackout")
         self.configure(bg=theme.BG)
         self.minsize(1040, 700)
+        try:
+            self.state("zoomed")
+        except tk.TclError:
+            pass
         theme.apply_style(self)
         self.session = session
         h = handlers

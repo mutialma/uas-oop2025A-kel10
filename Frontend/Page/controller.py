@@ -28,10 +28,10 @@ class GameController:
         if saved and saved.day > 1:
             self.s.resume(saved)
             self.refresh()
-            self.show_story() if self.s.phase == "story" else self.show_briefing()
+            if self.s.phase == "story":
+                self.show_story()
         else:
             self.refresh()
-            self.show_briefing()
         self.app.mainloop()
 
     def refresh(self):

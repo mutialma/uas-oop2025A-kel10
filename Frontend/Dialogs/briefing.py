@@ -3,7 +3,7 @@ from .base import ModalDialog
 
 class BriefingDialog(ModalDialog):
     def __init__(self, parent, session, on_start, on_levels):
-        super().__init__(parent, "Briefing", 660, 640)
+        super().__init__(parent, "Briefing", 660, 640, closable=True)
         c, ch = session.content, session.chapter
         self.heading(f"Hari {session.day}: {ch.name}")
         if session.day == 1:
