@@ -7,18 +7,19 @@ from Backend.Controller.session import GameSession, TICK_MS
 from Frontend.exceptions import InvalidActionError, NetwatchError
 
 from .app import NetwatchApp
-from Frontend.Dialogs import (BriefingDialog, DebriefDialog, EndingDialog, FailDialog, LevelMenuDialog,
+from Frontend.Dialogs import (BriefingDialog, DebriefDialog, EndingDialog, FailDialog, HistoryDialog, LevelMenuDialog,
                               StoryDialog, TerminalDialog)
 
 
 class GameController:
     def __init__(self, session: GameSession, repo=None, player: str = "Tamu"):
         self.logged_out = False
+        self.player = player
         self.s = session
         self.repo = repo
         self.app = NetwatchApp(session, {"go": self.go, "block": self.block, "investigate": self.investigate,
-                                         "buy": self.buy, "materi": self.show_briefing, "levels": self.show_levels,
-                                         "logout": self.logout}, player)
+                                         "buy": self.buy, "materi": self.show_briefing, "history": self.show_history,
+                                         "levels": self.show_levels, "logout": self.logout}, player)
         self._job = None
         self._modal = None
 
@@ -82,6 +83,13 @@ class GameController:
         saved = self.repo.load_campaign() if self.repo else None
         self._open(LevelMenuDialog(self.app, self.s, best, bool(saved and saved.day > 1),
                                    on_level=self.start_level, on_resume=self.resume))
+
+    def show_history(self):
+        if self.s.phase not in ("brief",):
+            return
+        best = self.repo.best_stars() if self.repo else {}
+        history = self.repo.load_history() if self.repo else []
+        self._open(HistoryDialog(self.app, self.s, best, history, self.player))
 
     def start_level(self, day):
         self.s.new_game(day)

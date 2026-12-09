@@ -93,6 +93,8 @@ class NetwatchApp(tk.Tk):
         self.go_btn.pack(side="right")
         self.materi_btn = ttk.Button(bar, text="Materi", style="Ghost.TButton", command=h["materi"])
         self.materi_btn.pack(side="right", padx=6)
+        self.history_btn = ttk.Button(bar, text="Riwayat", style="Ghost.TButton", command=h["history"])
+        self.history_btn.pack(side="right", padx=(6, 0))
         self.level_btn = ttk.Button(bar, text="Pilih Level", style="Ghost.TButton", command=h["levels"])
         self.level_btn.pack(side="right")
         self.logout_btn = ttk.Button(bar, text=f"Keluar ({player})", style="Ghost.TButton", command=h["logout"])
@@ -113,5 +115,6 @@ class NetwatchApp(tk.Tk):
                               state="normal" if idle else "disabled")
         st = "normal" if idle else "disabled"
         self.materi_btn.configure(state=st)
+        self.history_btn.configure(state=st)
         self.level_btn.configure(state=st)
         self.logout_btn.configure(state="normal" if s.phase != "running" else "disabled")

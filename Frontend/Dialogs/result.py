@@ -57,3 +57,27 @@ class LevelMenuDialog(ModalDialog):
                                lambda d=d: (self.close(), on_level(d)))
         self.lock()
         self.add_button("Kembali", self.close, ghost=True)
+
+
+class HistoryDialog(ModalDialog):
+    def __init__(self, parent, session, best: dict, history: list, player: str = "Tamu"):
+        super().__init__(parent, "Riwayat Permainan", 660, 600, closable=True)
+        self.heading(f"Riwayat Permainan · {player}")
+        self.subheading("Rekor Terbaik per Hari")
+        for d in range(1, 8):
+            k = best.get(d, 0)
+            stars_txt = ("★" * k + "☆" * (3 - k)) if k else "Belum selesai"
+            self.row(f"Hari {d} · {session.content.chapter(d).name}", stars_txt, "good" if k else "muted")
+        self.subheading("Catatan Sesi Terakhir")
+        if not history:
+            self.para("Belum ada riwayat permainan. Selesaikan atau mainkan satu hari untuk melihat riwayat.", muted=True)
+        else:
+            for item in history:
+                st = item.get("status", "-")
+                k = int(item.get("stars", 0))
+                stars_txt = "★" * k + "☆" * (3 - k)
+                left = f"[{item.get('time', '-')}] Hari {item.get('day', '?')} · {item.get('chapter', '')}"
+                right = f"{st} ({stars_txt}) | Up {item.get('uptime', 0)}% | Trust {item.get('trust', 0)}% | Score {item.get('score', 0)}"
+                self.row(left, right, "good" if st == "Selesai" else "bad")
+        self.lock()
+        self.add_button("Tutup", self.close, ghost=True)
