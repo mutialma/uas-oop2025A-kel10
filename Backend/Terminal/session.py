@@ -8,8 +8,9 @@ from typing import Optional
 from .mission import TerminalMission, TerminalStep
 from .validators import normalize
 
-HELP_TEXT = ("Ketik command sesuai misi. Perintah bantu: hint (petunjuk), "
+HELP_TEXT = ("Ketik command sesuai misi. Perintah bantu: hint (petunjuk, maks 2x), "
              "skip (lewati dan lihat jawaban).")
+MAX_HINTS = 2
 
 
 @dataclass
@@ -65,6 +66,8 @@ class TerminalSession:
         return f"[Misi {self._index + 1}/{self.total}] {s.fill(s.goal, self._ip)}"
 
     def hint(self) -> CommandResult:
+        if self._hints >= MAX_HINTS:
+            return CommandResult("hint", f"Batas hint tercapai (maksimal {MAX_HINTS} kali).")
         self._hints += 1
         return CommandResult("hint", "Hint: " + self.step.fill(self.step.hint, self._ip))
 
@@ -93,7 +96,7 @@ class TerminalSession:
     def bonus_credits(self) -> int:
         if not self._completed:
             return 0
-        return 10 if self._hints > 2 else 20
+        return max(0, 40 - 20 * self._hints)
 
     def review(self):
         """Daftar (tujuan, jawaban, alasan) untuk layar Review Materi."""

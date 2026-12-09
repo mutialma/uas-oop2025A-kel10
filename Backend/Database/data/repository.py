@@ -53,6 +53,12 @@ class SaveRepository(ABC):
     @abstractmethod
     def record_stars(self, day: int, stars: int) -> None: ...
 
+    def record_history(self, entry: dict) -> None:
+        return None
+
+    def load_history(self) -> List[dict]:
+        return []
+
 
 class JsonSaveRepository(SaveRepository):
     def __init__(self, path: Path):
@@ -96,6 +102,16 @@ class JsonSaveRepository(SaveRepository):
         best[str(day)] = max(best.get(str(day), 0), stars)
         self._write(d)
 
+    def record_history(self, entry: dict) -> None:
+        d = self._read()
+        hist = d.setdefault("history", [])
+        hist.insert(0, entry)
+        d["history"] = hist[:50]
+        self._write(d)
+
+    def load_history(self) -> List[dict]:
+        return list(self._read().get("history", []))
+
 
 class SqliteSaveRepository(SaveRepository):
     def __init__(self, path):
@@ -104,6 +120,7 @@ class SqliteSaveRepository(SaveRepository):
             with self._conn() as c:
                 c.execute("CREATE TABLE IF NOT EXISTS campaign (id INTEGER PRIMARY KEY CHECK(id=1), body TEXT)")
                 c.execute("CREATE TABLE IF NOT EXISTS best (day INTEGER PRIMARY KEY, stars INTEGER)")
+                c.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT)")
         except sqlite3.Error as exc:
             raise SaveFileError(f"basis data tidak dapat dibuka: {exc}") from exc
 
@@ -131,3 +148,12 @@ class SqliteSaveRepository(SaveRepository):
         with self._conn() as c:
             c.execute("INSERT INTO best(day, stars) VALUES (?, ?) ON CONFLICT(day) DO UPDATE "
                       "SET stars = MAX(stars, excluded.stars)", (day, stars))
+
+    def record_history(self, entry: dict) -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO history(body) VALUES (?)", (json.dumps(entry),))
+
+    def load_history(self) -> List[dict]:
+        with self._conn() as c:
+            rows = c.execute("SELECT body FROM history ORDER BY id DESC LIMIT 50").fetchall()
+        return [json.loads(r[0]) for r in rows]

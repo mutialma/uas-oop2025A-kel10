@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Callable, Dict, List, Optional
 
 from Backend.AI.strategy import AdaptInfo
@@ -307,15 +308,36 @@ class GameSession:
     # ---------- akhir hari ----------
     def _finish(self, kind: str) -> None:
         self._events = []
+        c = self.campaign
+        up = self.uptime
         if kind == "over":
+            if self.repo:
+                self.repo.record_history({
+                    "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "day": c.day,
+                    "chapter": self.chapter.name,
+                    "status": "Gagal",
+                    "stars": 0,
+                    "uptime": up,
+                    "trust": round(self.trust),
+                    "score": self.score,
+                })
             self.phase = "over"
             return
-        up = self.uptime
         stars = stars_for(up, self.trust)
-        c = self.campaign
         c.stars[c.day] = stars
         if self.repo:
             self.repo.record_stars(c.day, stars)
+            self.repo.record_history({
+                "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "day": c.day,
+                "chapter": self.chapter.name,
+                "status": "Selesai",
+                "stars": stars,
+                "uptime": up,
+                "trust": round(self.trust),
+                "score": self.score,
+            })
             if c.is_last_day:
                 self.repo.clear_campaign()
         names = {n.service_id: n.name for n in self.network}
