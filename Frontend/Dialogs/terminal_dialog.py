@@ -39,6 +39,8 @@ class TerminalDialog(ModalDialog):
 
     def _hint(self):
         self._say(self._term.hint().text, "tg")
+        if self._term.hints >= 2:
+            self._hint_btn.configure(state="disabled")
 
     def _skip(self):
         self._term.skip()
@@ -63,6 +65,8 @@ class TerminalDialog(ModalDialog):
                 self._say(res.next_goal, "tg")
         elif res.text:
             self._say(res.text, "tg" if res.kind == "hint" else None)
+            if self._term.hints >= 2:
+                self._hint_btn.configure(state="disabled")
 
     def _review(self):
         t = self._term
