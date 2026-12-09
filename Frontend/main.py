@@ -2,11 +2,13 @@ import argparse
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from Backend.auth import AuthService, SqliteAccountStore
+from Backend.auth import AuthService, PostgresAccountStore
 from Backend.Database.data.content_repository import ContentRepository
 from Backend.Database.data.repository import JsonSaveRepository, SqliteSaveRepository
 from Backend.Controller.session import GameSession
@@ -15,13 +17,15 @@ from Frontend.Page.login_window import LoginWindow
 
 
 def main():
+    load_dotenv(ROOT / ".env")
     p = argparse.ArgumentParser(description="NETWATCH: Operation Blackout")
     p.add_argument("--sqlite", action="store_true", help="simpan progres ke SQLite (default: JSON)")
+    p.add_argument("--pg-dsn", default="", help="DSN PostgreSQL untuk akun login/register")
     p.add_argument("--save-dir", default=str(Path.home() / ".netwatch"))
     a = p.parse_args()
     d = Path(a.save_dir)
     d.mkdir(parents=True, exist_ok=True)
-    auth = AuthService(SqliteAccountStore(d / "accounts.db"))
+    auth = AuthService(PostgresAccountStore(a.pg_dsn or None))
     content = ContentRepository()
     last = d / "last_user.txt"
     while True:
