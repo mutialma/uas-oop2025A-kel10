@@ -1,6 +1,7 @@
 """Jendela utama NetwatchApp (tata letak). Logika permainan ada di GameController."""
 import tkinter as tk
 from tkinter import ttk
+import customtkinter as ctk
 
 from Frontend.Layout import theme
 from .panels import HudPanel, MapCanvas, MissionPanel, ShopPanel, ThreatFeedPanel, TimelineBar
@@ -23,13 +24,57 @@ class NetwatchApp(tk.Tk):
         self.hud.pack(fill="x", padx=10, pady=(10, 6))
         mid = ttk.Frame(self)
         mid.pack(fill="both", expand=True, padx=10)
-        left = ttk.Frame(self, style="Card.TFrame", padding=10)
-        left.pack(in_=mid, side="left", fill="both", expand=True)
-        ttk.Label(left, text="PETA JARINGAN ARUNIKA GRID", style="Head.TLabel").pack(anchor="w", pady=(0, 6))
-        self.map = MapCanvas(left, session)
-        self.map.pack()
-        self.timeline = TimelineBar(left, session)
-        self.timeline.pack(pady=(8, 0))
+        left = ctk.CTkFrame(
+            mid,
+            fg_color=theme.PANEL,
+            corner_radius=14,
+            border_width=1,
+            border_color=theme.LINE,
+        )
+        left.pack(side="left", fill="both", expand=True)
+        hdr = ctk.CTkFrame(left, fg_color="transparent")
+        hdr.pack(fill="x", padx=14, pady=(12, 6))
+        ctk.CTkLabel(
+            hdr,
+            text="PETA JARINGAN ARUNIKA GRID",
+            text_color=theme.ACCENT,
+            font=("Segoe UI", 12, "bold"),
+        ).pack(side="left")
+        legend = ctk.CTkFrame(
+            hdr,
+            fg_color=theme.CARD,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.LINE,
+        )
+        legend.pack(side="right")
+        for label, col in (("Scan", theme.WARN), ("Brute", theme.BAD), ("DDoS", theme.ACCENT), ("Warga", theme.OK)):
+            ctk.CTkLabel(
+                legend,
+                text=f"● {label}",
+                text_color=col,
+                font=("Segoe UI", 10, "bold"),
+            ).pack(side="left", padx=8, pady=3)
+        map_wrap = ctk.CTkFrame(
+            left,
+            fg_color="#0a1324",
+            corner_radius=12,
+            border_width=1,
+            border_color="#1d2d4a",
+        )
+        map_wrap.pack(fill="both", expand=True, padx=14, pady=(0, 8))
+        self.map = MapCanvas(map_wrap, session)
+        self.map.pack(fill="both", expand=True, padx=6, pady=6)
+        tl_wrap = ctk.CTkFrame(
+            left,
+            fg_color=theme.CARD,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.LINE,
+        )
+        tl_wrap.pack(fill="x", padx=14, pady=(0, 12))
+        self.timeline = TimelineBar(tl_wrap, session)
+        self.timeline.pack(fill="x", padx=6, pady=4)
         right = ttk.Frame(mid)
         right.pack(side="right", fill="y", padx=(10, 0))
         self.missions = MissionPanel(right, session)
