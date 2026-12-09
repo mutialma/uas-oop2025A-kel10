@@ -1,4 +1,5 @@
 import re
+from typing import Optional
 
 from Frontend.exceptions import InvalidCredentialsError, InvalidInputError
 from .account import Account
@@ -33,3 +34,6 @@ class AuthService:
         if acc is None or not self._hasher.verify(password, acc.salt, acc.password_hash):
             raise InvalidCredentialsError("Username atau kata sandi salah")
         return acc
+
+    def find_account(self, username: str) -> Optional[Account]:
+        return self._store.find(username.strip()) if username.strip() else None

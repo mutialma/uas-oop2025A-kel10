@@ -60,6 +60,37 @@ class SaveRepository(ABC):
         return []
 
 
+class MemorySaveRepository(SaveRepository):
+    """Penyimpanan sementara di memori (untuk mode Tamu agar tidak tersimpan setelah logout)."""
+
+    def __init__(self):
+        self._campaign: Optional[SaveData] = None
+        self._best: Dict[int, int] = {}
+        self._history: List[dict] = []
+
+    def load_campaign(self) -> Optional[SaveData]:
+        return SaveData.from_dict(self._campaign.to_dict()) if self._campaign else None
+
+    def save_campaign(self, data: SaveData) -> None:
+        self._campaign = SaveData.from_dict(data.to_dict())
+
+    def clear_campaign(self) -> None:
+        self._campaign = None
+
+    def best_stars(self) -> Dict[int, int]:
+        return dict(self._best)
+
+    def record_stars(self, day: int, stars: int) -> None:
+        self._best[day] = max(self._best.get(day, 0), stars)
+
+    def record_history(self, entry: dict) -> None:
+        self._history.insert(0, entry)
+        self._history = self._history[:50]
+
+    def load_history(self) -> List[dict]:
+        return list(self._history)
+
+
 class JsonSaveRepository(SaveRepository):
     def __init__(self, path: Path):
         self._path = Path(path)

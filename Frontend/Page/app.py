@@ -99,6 +99,18 @@ class NetwatchApp(tk.Tk):
         self.level_btn.pack(side="right")
         self.logout_btn = ttk.Button(bar, text=f"Keluar ({player})", style="Ghost.TButton", command=h["logout"])
         self.logout_btn.pack(side="right", padx=6)
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+
+    def destroy(self):
+        try:
+            for aid in self.tk.call("after", "info"):
+                try:
+                    self.after_cancel(aid)
+                except tk.TclError:
+                    pass
+        except tk.TclError:
+            pass
+        super().destroy()
 
     def refresh(self, modal_open: bool = False):
         s = self.session
