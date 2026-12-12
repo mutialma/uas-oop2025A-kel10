@@ -120,6 +120,7 @@ class ThreatFeedPanel(Panel):
             height=28,
             corner_radius=8,
             font=theme.FONT_S,
+            click_sound=None,
         ).pack(side="right")
         if not a.investigated:
             cost = 0 if s.modifier.free_inv else INVESTIGATE_COST
@@ -132,4 +133,5 @@ class ThreatFeedPanel(Panel):
                 height=28,
                 corner_radius=8,
                 font=theme.FONT_S,
+                click_sound=None,
             ).pack(side="right", padx=(0, 6))

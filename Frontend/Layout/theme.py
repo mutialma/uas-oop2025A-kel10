@@ -4,6 +4,8 @@ from __future__ import annotations
 import tkinter as tk
 import customtkinter as ctk
 
+from .sound import sound
+
 BG, PANEL, CARD = "#0b1220", "#111a2e", "#16213a"
 CARD_HOVER, FIELD_BG = "#1f2e4f", "#0d1626"
 TEXT, MUTED = "#e6edf7", "#8b9ab8"
@@ -99,6 +101,7 @@ class SmoothButton(ctk.CTkButton):
         corner_radius: int = BTN_RADIUS,
         height: int = 34,
         font=None,
+        click_sound: str | None = "click",
         **kw,
     ):
         self._variant = variant if variant in _VARIANTS else "primary"
@@ -109,10 +112,16 @@ class SmoothButton(ctk.CTkButton):
         self._base_border = kw.pop("border_color", spec["border_color"])
         self._base_border_w = kw.pop("border_width", spec["border_width"])
         state = kw.pop("state", "normal")
+        wrapped_cmd = command
+        if command is not None and click_sound:
+            def _with_sound(_cmd=command, _sfx=click_sound):
+                sound.play(_sfx)
+                return _cmd()
+            wrapped_cmd = _with_sound
         super().__init__(
             parent,
             text=text,
-            command=command,
+            command=wrapped_cmd,
             corner_radius=corner_radius,
             height=height,
             font=font or (FONT if self._variant == "option" else FONT_B),

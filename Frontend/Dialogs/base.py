@@ -265,7 +265,7 @@ class ModalDialog(ctk.CTkToplevel):
         except (AttributeError, tk.TclError):
             pass
 
-    def option_button(self, text: str, command, sub: str = "", enabled: bool = True):
+    def option_button(self, text: str, command, sub: str = "", enabled: bool = True, click_sound: str | None = "click"):
         chars = max(42, (self._wrap - 36) // 7)
         wrapped_main = textwrap.fill(text, width=chars)
         label = wrapped_main + (f"\n{textwrap.fill(sub, width=chars)}" if sub else "")
@@ -278,6 +278,7 @@ class ModalDialog(ctk.CTkToplevel):
             height=44,
             corner_radius=10,
             border_spacing=8,
+            click_sound=click_sound,
             state="normal" if enabled else "disabled",
         )
         b.pack(fill="x", padx=2, pady=3)
