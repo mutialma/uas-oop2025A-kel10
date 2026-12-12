@@ -15,13 +15,36 @@ class Objective:
 
 
 _DAILY_RULES = [
-    lambda s: s.defenses.firewall.level >= 2,
-    lambda s: s.defenses.firewall.level >= 3,
-    lambda s: s.defenses.rate_limiter.level >= 1,
-    lambda s: s.defenses.ids.level >= 2,
-    lambda s: s.defenses.rate_limiter.level >= 2,
-    lambda s: len(s.stats.types) >= 3,
-    lambda s: s.stats.min_health >= 20,
+    lambda s: s.defenses.firewall.level >= 2,        # Hari 1
+    lambda s: s.stats.stopped >= 2,                  # Hari 2
+    lambda s: s.stats.terminal_done,                 # Hari 3
+    lambda s: s.defenses.firewall.level >= 3,        # Hari 4
+    lambda s: s.stats.min_health >= 50,              # Hari 5
+    lambda s: s.stats.stopped >= 3,                  # Hari 6
+    lambda s: s.defenses.rate_limiter.level >= 1,    # Hari 7
+    lambda s: s.trust >= 90,                         # Hari 8
+    lambda s: s.stats.terminal_done,                 # Hari 9
+    lambda s: s.defenses.ids.level >= 2,             # Hari 10
+    lambda s: s.stats.investigations >= 1,           # Hari 11
+    lambda s: len(s.stats.types) >= 2,               # Hari 12
+    lambda s: s.defenses.rate_limiter.level >= 2,    # Hari 13
+    lambda s: s.stats.stopped >= 4,                  # Hari 14
+    lambda s: s.stats.min_uptime >= 75,              # Hari 15
+    lambda s: s.stats.investigations >= 2,           # Hari 16
+    lambda s: s.defenses.ids.level >= 3,             # Hari 17
+    lambda s: s.stats.min_health >= 40,              # Hari 18
+    lambda s: len(s.stats.types) >= 3,               # Hari 19
+    lambda s: s.stats.stopped >= 5,                  # Hari 20
+    lambda s: s.stats.terminal_done,                 # Hari 21
+    lambda s: s.defenses.rate_limiter.level >= 3,    # Hari 22
+    lambda s: s.trust >= 85,                         # Hari 23
+    lambda s: s.stats.min_uptime >= 80,              # Hari 24
+    lambda s: s.stats.stopped >= 6,                  # Hari 25
+    lambda s: s.stats.investigations >= 2,           # Hari 26
+    lambda s: s.stats.min_health >= 35,              # Hari 27
+    lambda s: len(s.stats.types) >= 3,               # Hari 28
+    lambda s: s.stats.stopped >= 7,                  # Hari 29
+    lambda s: s.stats.min_health >= 20,              # Hari 30
 ]
 
 _CHALLENGE_RULES = [

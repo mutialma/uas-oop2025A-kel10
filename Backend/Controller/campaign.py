@@ -1,10 +1,10 @@
-"""Status kampanye 7 hari: hari berjalan, bintang, dan jejak keputusan."""
+"""Status kampanye 30 hari: hari berjalan, bintang, dan jejak keputusan."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
-DAYS = 7
+from Backend.Database.data.content_repository import DAYS
 
 
 @dataclass

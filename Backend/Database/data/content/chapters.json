@@ -1,18 +1,35 @@
 [
  {
-  "name": "Recon",
+  "name": "Recon & Mapping",
   "attack_types": [
    "scan"
   ],
   "sequential": false,
-  "say": "Selamat datang di SOC. MANTIS mulai memetakan jaringan kita lewat port scanning. Perkuat Firewall dan blokir IP pemindai.",
-  "concept": "Reconnaissance: penyerang memetakan port terbuka sebelum menyerang.",
+  "say": "Selamat datang di SOC Arunika. MANTIS mulai memetakan jaringan kita lewat port scanning. Perkuat Firewall dan blokir IP pemindai.",
+  "concept": "Reconnaissance: penyerang memetakan port dan layanan terbuka sebelum melancarkan serangan.",
   "lesson": {
-   "intro": "Hari pertama Arunika Grid. Log gateway menunjukkan seseorang mengetuk banyak pintu sekaligus: MANTIS sedang mengintai sebelum menyerang.",
+   "intro": "Hari 1-3 berfokus pada fase pengintaian. Log gateway menunjukkan MANTIS sedang menyapu port untuk mencari layanan yang terekspos.",
    "points": [
-    "Port scanning: penyerang mengirim paket ke banyak port untuk mencari layanan yang terbuka dan bisa dimasuki.",
-    "Satu IP menyentuh banyak port berbeda dalam waktu singkat, dengan paket kecil dan tanpa sesi yang lengkap.",
-    "Firewall dengan prinsip default-deny, tutup port yang tidak dipakai, dan IDS untuk mengenali pola scan."
+    "Port scanning: penyerang mengirim probe ke banyak port sekaligus untuk menemukan pintu yang terbuka.",
+    "Satu IP menyentuh puluhan port dalam waktu singkat tanpa menyelesaikan jabat tangan sesi.",
+    "Pantau port listening dengan ss/lsof, tutup layanan tak perlu, dan blokir IP pemindai."
+   ]
+  }
+ },
+ {
+  "name": "Perimeter Hardening",
+  "attack_types": [
+   "scan"
+  ],
+  "sequential": false,
+  "say": "Pemetaan berlanjut ke layanan internal. Terapkan default-deny dan prinsip least privilege di perimeter.",
+  "concept": "Perimeter Hardening: default-deny dan pembatasan akses memperkecil permukaan serangan.",
+  "lesson": {
+   "intro": "Hari 4-6: Kita mempersempit permukaan serangan Arunika Grid agar layanan sensitif tidak tampak dari internet publik.",
+   "points": [
+    "Default-deny: tolak semua koneksi masuk secara bawaan, lalu izinkan hanya port yang benar-benar diperlukan.",
+    "Least privilege: database dan panel admin hanya boleh diakses dari subnet internal atau VPN.",
+    "Audit aturan firewall secara berkala untuk menghapus izin sementara yang terlupa."
    ]
   }
  },
@@ -22,31 +39,67 @@
    "brute"
   ],
   "sequential": false,
-  "say": "Mereka menebak kata sandi DB Kependudukan. Rate limiter dan blokir IP adalah kuncinya.",
-  "concept": "Credential attack: tebakan kredensial berulang, dilawan dengan rate limiting dan pemblokiran IP.",
+  "say": "MANTIS menyasar gerbang login dan SSH DB Kependudukan. Pasang Rate Limiter dan perketat autentikasi.",
+  "concept": "Credential Attack: brute force dan credential stuffing ditahan dengan rate limiting, MFA, dan SSH hardening.",
   "lesson": {
-   "intro": "Setelah memetakan jaringan, MANTIS menyasar gerbang login DB Kependudukan dan mencoba ribuan kombinasi kata sandi.",
+   "intro": "Hari 7-9: Setelah menemukan pintu, MANTIS mulai menebak kata sandi secara massal ke portal dan server basis data.",
    "points": [
-    "Brute force: mencoba kombinasi username dan kata sandi berulang kali sampai ada yang berhasil.",
-    "Banyak login gagal beruntun dalam waktu singkat, sering dengan username yang berganti-ganti.",
-    "Rate limiting atau lockout sementara, autentikasi dua faktor (MFA), kata sandi kuat, dan blokir IP pelaku."
+    "Brute force: mencoba ratusan hingga ribuan kombinasi kredensial beruntun dari satu atau beberapa IP.",
+    "Periksa auth.log dan lastb untuk melihat lonjakan Failed password dengan username berganti-ganti.",
+    "Gunakan rate limiting, kunci akun sementara, MFA, dan nonaktifkan login root via SSH."
    ]
   }
  },
  {
-  "name": "Flood",
+  "name": "Log & IDS Triage",
+  "attack_types": [
+   "scan",
+   "brute"
+  ],
+  "sequential": false,
+  "say": "Scan dan tebakan kredensial muncul bersamaan. Tingkatkan IDS dan biasakan verifikasi bukti log.",
+  "concept": "Detection & Log Triage: IDS dan korelasi log mempercepat deteksi tanpa salah memblokir warga.",
+  "lesson": {
+   "intro": "Hari 10-12: Serangan tidak lagi tunggal. MANTIS mencampur pemindaian dan percobaan masuk untuk menguji kewaspadaan sensor.",
+   "points": [
+    "IDS (Intrusion Detection System) mendeteksi tanda-tanda penyusupan lebih awal sebelum kerusakan membesar.",
+    "Log terpusat seperti journalctl, auth.log, dan syslog membantu memverifikasi alert sebelum memblokir.",
+    "Selidiki alert yang meragukan agar trafik warga yang sah tidak ikut terkena blokir."
+   ]
+  }
+ },
+ {
+  "name": "Volumetric Flood",
   "attack_types": [
    "ddos"
   ],
   "sequential": false,
-  "say": "Trafik membludak ke portal dan lampu lalu lintas. Jaga uptime, tapi awas: warga Festival juga ramai, jangan salah blokir.",
-  "concept": "Volumetric DDoS: banjir request menghabiskan kapasitas layanan.",
+  "say": "Trafik ke portal dan lampu lalu lintas membludak! Bedakan lonjakan warga Festival dari banjir DDoS.",
+  "concept": "Volumetric DDoS: banjir request menghabiskan kapasitas; rate limit dan analisis pola menjaga ketersediaan.",
   "lesson": {
-   "intro": "Festival Arunika dimulai dan trafik melonjak. Di antara ribuan warga, MANTIS menyelipkan banjir request ke Portal dan lampu lalu lintas.",
+   "intro": "Hari 13-15: Festival Arunika mengundang keramaian warga. MANTIS bersembunyi di balik trafik ramai untuk membanjiri layanan.",
    "points": [
-    "DDoS: membanjiri layanan dengan request sampai pengguna yang sah tidak terlayani.",
-    "Lonjakan mendadak dengan pola request identik dan sangat sedikit transaksi yang selesai. Lonjakan warga yang sah polanya beragam dan transaksinya selesai. Gunakan Selidiki untuk melihat buktinya.",
-    "Rate limiting, filter di tepi jaringan, kapasitas cadangan, dan blokir sumber yang terbukti berbahaya, bukan semua yang ramai."
+    "DDoS menghabiskan bandwidth atau thread server dengan request masif yang jarang menyelesaikan transaksi.",
+    "Trafik warga sah berasal dari perangkat beragam dengan tingkat penyelesaian transaksi yang tinggi.",
+    "Terapkan rate limiting, SYN cookies, dan connlimit agar kapasitas tetap tersedia bagi warga."
+   ]
+  }
+ },
+ {
+  "name": "Packet & Traffic Forensics",
+  "attack_types": [
+   "brute",
+   "ddos"
+  ],
+  "sequential": false,
+  "say": "Banjir request bercampur serangan kredensial. Gunakan forensik paket dan log web untuk memilah sumbernya.",
+  "concept": "Traffic Forensics: analisis paket dan log akses memisahkan botnet berbahaya dari pengguna asli.",
+  "lesson": {
+   "intro": "Hari 16-18: Penyerang menyamarkan trafik banjir sebagai pengunjung web biasa sambil tetap mencoba membobol login.",
+   "points": [
+    "Access log dan tcpdump mengungkap IP pengirim, endpoint target, dan pola payload yang identik.",
+    "Blokir otomatis yang terlalu agresif berisiko memutus akses warga (false positive).",
+    "Siapkan prosedur unban cepat dan whitelist subnet layanan kota yang terverifikasi."
    ]
   }
  },
@@ -58,33 +111,71 @@
    "ddos"
   ],
   "sequential": true,
-  "say": "Mereka bergerak bertahap: scan, brute force, lalu DDoS sebagai pengalih. Baca polanya.",
-  "concept": "Multi-stage attack: serangan bertahap menyembunyikan tujuan sebenarnya.",
+  "say": "Pola bertahap terdeteksi: scan, brute force, lalu DDoS sebagai pengalih. Putus rantai serangannya!",
+  "concept": "Cyber Kill Chain: serangan berantai bergerak dari pengintaian ke akses lalu pengalih; korelasi memutus rantainya.",
   "lesson": {
-   "intro": "Sasha menemukan pola: scan, lalu brute force, lalu DDoS sebagai pengalih. Serangan ini punya urutan, dan kamu harus membacanya.",
+   "intro": "Hari 19-21: MANTIS tidak lagi menyerang acak. Mereka menjalankan skenario bertahap yang terstruktur untuk mengecoh tim SOC.",
    "points": [
-    "Serangan bertahap: pengintaian, lalu pembobolan akses, lalu serangan pengalih atau perusak.",
-    "Satu alert kecil bisa jadi bagian dari rangkaian. Hubungkan alert yang datang berurutan dari sumber yang berkaitan.",
-    "Korelasikan alert, pasang pertahanan berlapis, dan jangan menunggu dampak besar untuk bereaksi."
+    "Kill Chain: pengintaian (recon), pembobolan akses (credential), lalu dampak atau serangan pengalih.",
+    "DDoS sering dipakai sebagai pengalih perhatian saat pelaku menyusup di node lain.",
+    "Korelasikan alert lintas waktu dan lintas file log untuk menghentikan aktor utama lebih awal."
    ]
   }
  },
  {
-  "name": "Blackout",
+  "name": "Incident Containment",
+  "attack_types": [
+   "scan",
+   "brute",
+   "ddos"
+  ],
+  "sequential": true,
+  "say": "Beberapa layanan terdampak beruntun. Lakukan containment cepat: periksa proses, cron, dan hentikan penyebaran.",
+  "concept": "Incident Response: deteksi, isolasi (containment), pembersihan, dan pemulihan menjaga SLA kota.",
+  "lesson": {
+   "intro": "Hari 22-24: Jika ada celah sempat tersentuh, defender harus memastikan tidak ada proses liar, backdoor, atau persistensi tertinggal.",
+   "points": [
+    "Containment membatasi dampak insiden sebelum merembet ke node kritis lain seperti DB Kependudukan.",
+    "Periksa proses aktif (ps), koneksi berjalan, cron job, dan integritas izin berkas sensitif.",
+    "Jaga SLA uptime di atas 70% dengan memprioritaskan pemulihan dan mitigasi pada node paling kritis."
+   ]
+  }
+ },
+ {
+  "name": "Adaptive Threat & SOC Ops",
   "attack_types": [
    "scan",
    "brute",
    "ddos"
   ],
   "sequential": false,
-  "say": "Ini dia. MANTIS menyerang semua node sekaligus. Pakai semua yang kita punya.",
-  "concept": "Serangan terkoordinasi menguji semua lapisan pertahanan sekaligus.",
+  "say": "AI MANTIS membaca titik terlemah pertahanan kita dan mengalihkan serangannya. Tutup semua celah secara seimbang.",
+  "concept": "Adaptive Defense: pertahanan tidak boleh timpang; musuh akan selalu membidik lapisan terlemah.",
   "lesson": {
-   "intro": "Malam sebelum puncak Festival. MANTIS melepas semua serangannya sekaligus. Ini ujian terakhir pertahananmu.",
+   "intro": "Hari 25-27: MANTIS beradaptasi secara aktif. Jika Firewall kuat tetapi Rate Limiter lemah, gelombang serangan akan bergeser.",
    "points": [
-    "Defense in depth: tidak ada satu kontrol yang cukup, jadi pencegahan, deteksi, dan respons dipakai bersama.",
-    "Beberapa jenis serangan datang bersamaan dan saling menutupi.",
-    "Seimbangkan kecepatan dan ketepatan: Auto-Block cepat, tetapi bisa memblokir pengguna sah (false positive)."
+    "Pertahanan yang tidak seimbang menciptakan titik lemah yang mudah dieksploitasi lawan.",
+    "Gabungkan Firewall, Rate Limiter, dan IDS secara merata sebelum mengaktifkan Auto-Block.",
+    "Tuning batas deteksi dan lakukan audit konfigurasi kernel serta layanan secara rutin."
+   ]
+  }
+ },
+ {
+  "name": "Operation Blackout",
+  "attack_types": [
+   "scan",
+   "brute",
+   "ddos"
+  ],
+  "sequential": false,
+  "say": "Puncak Festival 30 Hari tiba! MANTIS melancarkan serangan penuh ke seluruh Arunika Grid. Bertahanlah dengan defense in depth!",
+  "concept": "Defense in Depth: ketahanan penuh memadukan pencegahan, deteksi dini, investigasi akurat, dan respons cepat.",
+  "lesson": {
+   "intro": "Hari 28-30: Babak penentuan. Seluruh teknik pengintaian, pembobolan, dan banjir trafik dilepas serentak ke kota.",
+   "points": [
+    "Tidak ada satu kontrol tunggal yang kebal; seluruh lapisan pertahanan harus bekerja selaras.",
+    "Seimbangkan kecepatan respons dan akurasi investigasi agar kepercayaan publik tetap tinggi.",
+    "Audit akhir, kesiapan cadangan, dan disiplin prosedur menentukan keselamatan Arunika Grid."
    ]
   }
  }

@@ -1,3 +1,5 @@
+import customtkinter as ctk
+
 from Backend.Controller.analytics import LABEL
 from Backend.Controller.session import NEED
 from .base import ModalDialog
@@ -19,7 +21,7 @@ class DebriefDialog(ModalDialog):
         self.row("Uptime / Kepercayaan", f"{r.uptime}% / {r.trust}%")
         self.row("SLA uptime 70%", f"{'Terpenuhi' if st.min_uptime >= 70 else 'Dilanggar'} (terendah {st.min_uptime}%)")
         self.subheading("Rekap Analitik")
-        self.widget(RecapChart(self._text, s))
+        self.widget(RecapChart(self.content_parent, s))
         self.para("Lingkaran putih: alert terdeteksi. Tanda silang: kamu atau Auto-Block memblokir. "
                   "Garis tebal: uptime. Garis putus-putus: kepercayaan.", muted=True)
         for line in r.insights:
@@ -44,12 +46,9 @@ class DebriefDialog(ModalDialog):
         self.card("Pak Darma", verdict + ("" if r.won_campaign else f" Anggaran besok: +{r.next_budget} credits."))
         self.subheading("Kuis Cepat")
         self.para(s.quiz.question)
-        self._feedback_at = self._text.index("end-1c")
         self._quiz_buttons = [self.option_button(o, lambda i=i: self._answer(i)) for i, o in enumerate(s.quiz.options)]
-        self._fb_mark = "fb"
-        self._text.insert("end", "\n")
-        self._text.mark_set(self._fb_mark, "end-1c")
-        self._text.mark_gravity(self._fb_mark, "left")
+        self._fb_slot = ctk.CTkFrame(self.content_parent, fg_color="transparent")
+        self._fb_slot.pack(fill="x", pady=(4, 6))
         self.add_button("Lihat Akhir Cerita" if r.won_campaign else f"Lanjut ke Hari {s.day + 1}", on_next)
         self.lock()
 
@@ -57,9 +56,12 @@ class DebriefDialog(ModalDialog):
         if self._s.quiz_answer is not None:
             return
         ok = self._s.answer_quiz(i)
-        for b in self._quiz_buttons:
+        correct_idx = self._s.quiz.answer
+        for idx, b in enumerate(self._quiz_buttons):
             b.configure(state="disabled")
-        self.unlock()
+            if idx == correct_idx:
+                b.configure(border_color="#34d399")
+            elif idx == i and not ok:
+                b.configure(border_color="#f87171")
         msg = ("Benar! +10 credits. " if ok else "Belum tepat. ") + self._s.quiz.explanation
-        self._text.insert(self._fb_mark, msg + "\n", ("card", "good" if ok else "warn"))
-        self.lock()
+        self.card("", msg, "good" if ok else "warn", parent=self._fb_slot)

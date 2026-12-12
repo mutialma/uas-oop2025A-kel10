@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from Frontend.exceptions import SaveFileError
+from Backend.Database.data.content_repository import DAYS
 
 
 @dataclass
@@ -31,7 +32,7 @@ class SaveData:
         for k in base.to_dict():
             if k in d:
                 setattr(base, k, d[k])
-        if not 1 <= int(base.day) <= 7:
+        if not 1 <= int(base.day) <= DAYS:
             raise SaveFileError("hari pada berkas simpanan tidak valid")
         base.day = int(base.day)
         return base

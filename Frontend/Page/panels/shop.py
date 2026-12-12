@@ -1,6 +1,7 @@
 """Toko upgrade pertahanan."""
-from tkinter import ttk
+import customtkinter as ctk
 
+from Frontend.Layout import theme
 from .base import Panel
 
 
@@ -10,12 +11,27 @@ class ShopPanel(Panel):
         self._on_buy = on_buy
         self._rows = {}
         for d in session.defenses:
-            f = ttk.Frame(self.body, style="Card.TFrame")
+            f = ctk.CTkFrame(
+                self.body,
+                fg_color=theme.CARD,
+                corner_radius=10,
+                border_width=1,
+                border_color=theme.LINE_SOFT,
+            )
             f.pack(fill="x", pady=3)
-            lbl = ttk.Label(f, style="Card.TLabel", justify="left")
-            lbl.pack(side="left")
-            btn = ttk.Button(f, width=9, command=lambda k=d.key: self._on_buy(k))
-            btn.pack(side="right")
+            lbl = ctk.CTkLabel(f, text="", text_color=theme.TEXT, font=theme.FONT_S, justify="left", anchor="w")
+            lbl.pack(side="left", padx=10, pady=6)
+            btn = theme.SmoothButton(
+                f,
+                text="",
+                command=lambda k=d.key: self._on_buy(k),
+                variant="primary",
+                width=92,
+                height=30,
+                corner_radius=9,
+                font=theme.FONT_S,
+            )
+            btn.pack(side="right", padx=8, pady=6)
             self._rows[d.key] = (lbl, btn)
 
     def refresh(self):
@@ -27,6 +43,5 @@ class ShopPanel(Panel):
             if cost is None:
                 btn.configure(text="Maks", state="disabled")
             else:
-                ok = s.treasury.can_afford(cost) and s.phase == "running" or \
-                    (s.treasury.can_afford(cost) and s.phase in ("brief",))
+                ok = s.treasury.can_afford(cost) and s.phase in ("running", "brief")
                 btn.configure(text=f"Beli {cost}", state="normal" if ok else "disabled")

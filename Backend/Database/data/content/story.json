@@ -2,85 +2,233 @@
  {
   "title": "Malam setelah Hari 1",
   "lines": [
-   [
-    "Sasha",
-    "Log gateway mendadak sepi. Itu bukan tanda aman: scanner MANTIS berhenti karena peta jaringan kita sudah lengkap."
-   ],
-   [
-    "Pak Darma",
-    "Saya tambah anggaran. Tapi ingat, yang saya pantau hanya satu angka: uptime layanan warga."
-   ]
+   ["Sasha", "Log gateway mendadak sepi. Itu bukan tanda aman: scanner MANTIS berhenti karena peta port kita sudah mereka catat."],
+   ["Pak Darma", "Saya tambah anggaran. Tapi ingat, yang saya pantau hanya satu angka: uptime layanan warga."]
   ],
-  "mantis": "Kami sudah menghitung semua pintu Arunika. Sekarang tinggal mencari kuncinya."
+  "mantis": "Kami sudah menghitung sebagian pintu Arunika. Sekarang tinggal memeriksa jendela yang terbuka."
  },
  {
-  "title": "Dini hari, Hari 3",
+  "title": "Hari 3: Jejak di Subnet Uji",
   "lines": [
-   [
-    "Sasha",
-    "Ada ribuan percobaan login ke DB Kependudukan sejak pukul tiga. Mereka tidak mengetuk lagi, mereka menebak kuncinya."
-   ],
-   [
-    "Pak Darma",
-    "Festival dibuka besok. Portal tidak boleh ditutup, apa pun alasannya."
-   ]
+   ["Sasha", "Pemindaian bergeser ke port non-standar seperti 8080 dan 3306. Mereka mencari panel admin atau database yang lupa ditutup."],
+   ["Pak Darma", "Pastikan portal pengumuman Festival tetap bisa diakses warga tanpa hambatan."]
   ],
-  "mantis": "Kata sandi manusia itu kebiasaan, bukan rahasia. Kami hanya perlu sabar."
+  "mantis": "Setiap kota pintar selalu meninggalkan satu pintu servis yang lupa dikunci."
  },
  {
-  "title": "Pembukaan Festival Arunika",
+  "title": "Hari 4: Mempersempit Perimeter",
   "lines": [
-   [
-    "Pak Darma",
-    "Lihat jalanan itu, penuh warga! Trafik portal naik berlipat. Jaga semuanya tetap hidup."
-   ],
-   [
-    "Sasha",
-    "Hati-hati. Keramaian Festival adalah tempat bersembunyi yang bagus. Pakai Selidiki sebelum memblokir."
-   ]
+   ["Sasha", "Fase pengintaian awal selesai. Hari ini kita harus menerapkan default-deny agar port yang tidak dipakai langsung tertutup."],
+   ["Pak Darma", "Jangan sampai aturan baru memutus koneksi kantor kecamatan ke sistem pusat."]
   ],
-  "mantis": "Di tengah ribuan orang, siapa yang akan menghitung satu banjir kecil?"
+  "mantis": "Menutup pintu setelah kami memotret denah rumah tidak akan menghentikan kami."
  },
  {
-  "title": "Malam Hari 4",
+  "title": "Hari 5: Aturan Usang di Gateway",
   "lines": [
-   [
-    "Sasha",
-    "Lonjakan trafik belum turun dan polanya berubah. MANTIS sedang menguji seberapa banyak yang bisa kita tahan."
-   ],
-   [
-    "Pak Darma",
-    "Lampu lalu lintas sempat berkedip tadi sore. Jangan sampai terulang."
-   ]
+   ["Sasha", "Aku menemukan izin firewall lama dari masa uji coba tahun lalu yang masih aktif menuju DB Kependudukan."],
+   ["Pak Darma", "Kalau itu tidak dipakai lagi, tutup sekarang sebelum dipakai pihak luar."]
   ],
-  "mantis": "Setiap pertahanan punya batas. Kami hanya mencari batasmu."
+  "mantis": "Aturan lama adalah hadiah terindah bagi penyerang yang sabar."
  },
  {
-  "title": "Hari 6: sebuah pola",
+  "title": "Hari 6: Menjelang Minggu Kedua",
   "lines": [
-   [
-    "Sasha",
-    "Aku mencocokkan arsip kita. IP yang sama muncul di scan hari pertama, brute force hari ketiga, dan banjir request kemarin. Ini rangkaian yang terencana."
-   ],
-   [
-    "Sasha",
-    "Serangan hari ini akan bertahap: scan, brute force, lalu DDoS sebagai pengalih. Baca urutannya."
-   ]
+   ["Sasha", "Pemindaian mulai berkurang, tetapi pola probe mereka makin presisi. Mereka bersiap masuk ke fase berikutnya."],
+   ["Pak Darma", "Minggu pertama hampir tuntas. Jaga momentum dan jangan lengah."]
   ],
-  "mantis": "Kamu mulai melihat benangnya. Terlambat."
+  "mantis": "Minggu pertama hanya pemanasan. Besok kami mulai mengetuk dengan kunci."
  },
  {
-  "title": "Malam sebelum puncak Festival",
+  "title": "Dini hari, Hari 7",
   "lines": [
-   [
-    "Pak Darma",
-    "Besok malam seluruh kota berkumpul di alun-alun. Kalau jaringan padam, mereka akan ingat siapa yang bertanggung jawab."
-   ],
-   [
-    "Sasha",
-    "Kamu sudah melewati semuanya satu per satu. Besok semuanya datang sekaligus. Percaya pada lapisan pertahananmu."
-   ]
+   ["Sasha", "Ada ribuan percobaan login ke DB Kependudukan sejak pukul tiga pagi. Mereka tidak memindai lagi, mereka menebak sandi."],
+   ["Pak Darma", "Portal tidak boleh ditutup! Warga mulai mendaftar tiket pembukaan Festival hari ini."]
   ],
-  "mantis": "Besok malam, kota ini gelap."
+  "mantis": "Kata sandi manusia itu kebiasaan, bukan rahasia. Kami hanya perlu waktu."
+ },
+ {
+  "title": "Hari 8: Daftar Kata Sandi Bocor",
+  "lines": [
+   ["Sasha", "Username yang mereka coba bukan acak, melainkan nama pegawai dinas. Ini pola credential stuffing dari kebocoran lama."],
+   ["Pak Darma", "Apakah autentikasi kita cukup kuat menghadapi percobaan berulang?"]
+  ],
+  "mantis": "Satu kata sandi yang dipakai ulang di dua tempat sudah cukup bagi kami."
+ },
+ {
+  "title": "Hari 9: Kunci Pintu SSH",
+  "lines": [
+   ["Sasha", "Selain portal web, port SSH server cadangan juga dibombardir login root dari berbagai IP."],
+   ["Pak Darma", "Perketat akses admin, tapi jangan sampai tim lapangan kita terkunci di luar."]
+  ],
+  "mantis": "Semakin banyak akun admin aktif, semakin lebar peluang kami."
+ },
+ {
+  "title": "Hari 10: Dua Arah Serangan",
+  "lines": [
+   ["Sasha", "Hari ini scanner kembali aktif berbarengan dengan brute force. Sensor IDS kita harus lebih tajam."],
+   ["Pak Darma", "Saya dengar beberapa laporan akses lambat. Pastikan itu bukan karena sensor kita sendiri."]
+  ],
+  "mantis": "Lihat ke kiri saat kami mengetuk kanan. Bisakah matamu mengikuti keduanya?"
+ },
+ {
+  "title": "Hari 11: Banjir Alert Palsu",
+  "lines": [
+   ["Sasha", "Di antara ribuan baris log, terselip lonjakan trafik dari pengunjung Festival yang sah. Jangan asal blokir tanpa bukti."],
+   ["Pak Darma", "Kemarin ada warga yang mengeluh portalnya mendadak terputus. Itu harus dihindari."]
+  ],
+  "mantis": "Blokirlah warga kalian sendiri. Buat mereka marah pada SOC-nya."
+ },
+ {
+  "title": "Hari 12: Korelasi Awal",
+  "lines": [
+   ["Sasha", "Dengan menaikkan ketajaman IDS dan memeriksa auth.log, kita mulai melihat pola IP yang berulang."],
+   ["Pak Darma", "Bagus. Pertahankan ketelitian itu memasuki paruh bulan Festival."]
+  ],
+  "mantis": "Log kalian berbicara, tetapi apakah kalian cukup cepat membacanya?"
+ },
+ {
+  "title": "Hari 13: Pembukaan Festival Arunika",
+  "lines": [
+   ["Pak Darma", "Lihat jalanan kota! Penuh warga. Trafik portal naik tiga kali lipat hari ini."],
+   ["Sasha", "Keramaian ini menjadi kamuflase sempurna bagi banjir DDoS. Gunakan Selidiki sebelum memblokir."]
+  ],
+  "mantis": "Di tengah ribuan pengunjung, siapa yang sempat menghitung satu banjir buatan?"
+ },
+ {
+  "title": "Hari 14: Tekanan di Persimpangan",
+  "lines": [
+   ["Sasha", "Node Lampu Lalu Lintas ikut dibanjiri paket. Jika node itu padam, kemacetan kota bisa memicu kepanikan."],
+   ["Pak Darma", "Prioritaskan layanan publik! Warga di jalan bergantung pada lampu lalu lintas."]
+  ],
+  "mantis": "Ketika jalanan macet, semua mata akan mencari siapa yang memegang kendali."
+ },
+ {
+  "title": "Hari 15: Pertengahan Bulan",
+  "lines": [
+   ["Sasha", "Setengah perjalanan 30 hari terlewati. Gelombang DDoS masih tinggi, tetapi Rate Limiter kita mulai menahan beban."],
+   ["Pak Darma", "Teruskan. Publik mulai memuji kestabilan layanan kota."]
+  ],
+  "mantis": "Baru separuh bulan, Defender. Jangan rayakan kemenangan terlalu cepat."
+ },
+ {
+  "title": "Hari 16: Trafik yang Menyamarkan Diri",
+  "lines": [
+   ["Sasha", "Penyerang kini menggabungkan brute force dengan banjir HTTP GET agar tampak seperti pengunjung web normal."],
+   ["Pak Darma", "Pastikan warga yang hanya membaca jadwal acara tetap lancar mengakses portal."]
+  ],
+  "mantis": "Kami memakai wajah warga kalian sendiri. Berani memblokir?"
+ },
+ {
+  "title": "Hari 17: Jejak di Balik Paket",
+  "lines": [
+   ["Sasha", "Analisis access.log dan tangkapan paket mengungkap request identik berulang dari subnet botnet tertentu."],
+   ["Pak Darma", "Jika buktinya jelas, bersihkan dari jaringan secepat mungkin."]
+  ],
+  "mantis": "Botnet kami tersebar di ratusan alamat. Tutup satu, dua lainnya muncul."
+ },
+ {
+  "title": "Hari 18: Ketahanan False Positive",
+  "lines": [
+   ["Sasha", "Kemarin beberapa IP kantor layanan sempat nyaris terbawa blokir otomatis. Hari ini kita jaga akurasi forensik."],
+   ["Pak Darma", "Kepercayaan warga sama pentingnya dengan uptime server."]
+  ],
+  "mantis": "Satu kesalahan memutus akses ribuan orang. Tekanan mulai terasa?"
+ },
+ {
+  "title": "Hari 19: Sebuah Pola Berantai",
+  "lines": [
+   ["Sasha", "Aku mencocokkan arsip dua minggu terakhir. Ada urutan tetap: scan, brute force, lalu DDoS sebagai pengalih."],
+   ["Pak Darma", "Jadi gelombang DDoS kemarin bukan tujuan akhir mereka?"]
+  ],
+  "mantis": "Kamu mulai melihat benang merahnya. Sayang sekali, rantainya sudah bergerak."
+ },
+ {
+  "title": "Hari 20: Memutus Kill Chain",
+  "lines": [
+   ["Sasha", "Jika kita memblokir pemindai dan pelaku brute force sejak tahap awal, serangan pengalih di akhir bisa diredam."],
+   ["Pak Darma", "Lakukan tindakan preventif, tapi tetap jaga keseimbangan beban layanan."]
+  ],
+  "mantis": "Satu langkah di depanmu adalah tempat favorit kami."
+ },
+ {
+  "title": "Hari 21: Mengikat Semua Log",
+  "lines": [
+   ["Sasha", "Semua bukti di syslog, auth.log, dan access.log menunjuk pada koordinasi botnet yang sama."],
+   ["Pak Darma", "Minggu ketiga selesai hari ini. Kita masuk fase akhir bulan."]
+  ],
+  "mantis": "Membaca jejak lama tidak menjamin kalian siap untuk langkah berikutnya."
+ },
+ {
+  "title": "Hari 22: Alarm Containment",
+  "lines": [
+   ["Sasha", "Beberapa node mengalami lonjakan koneksi beruntun. Kita harus siap melakukan isolasi jika ada layanan yang goyah."],
+   ["Pak Darma", "SLA 70% tidak boleh tembus. Warga memantau setiap gangguan."]
+  ],
+  "mantis": "Sekali satu node goyah, seluruh jaringan ikut bergetar."
+ },
+ {
+  "title": "Hari 23: Membersihkan Persistensi",
+  "lines": [
+   ["Sasha", "Dalam simulasi insiden, kita harus selalu memeriksa proses aktif dan cron job agar tidak ada celah tersisa."],
+   ["Pak Darma", "Pastikan tim SOC melakukan pemeriksaan menyeluruh di terminal."]
+  ],
+  "mantis": "Apakah kalian yakin tidak ada proses asing yang sedang menunggu?"
+ },
+ {
+  "title": "Hari 24: Pemulihan di Tengah Tekanan",
+  "lines": [
+   ["Sasha", "Koordinasi antar lapisan mulai matang. Kita tahu mana layanan yang harus diselamatkan lebih dulu saat terdesak."],
+   ["Pak Darma", "Enam hari tersisa menuju penutupan Festival. Bertahanlah."]
+  ],
+  "mantis": "Enam hari lagi. Masih sanggup menjaga semua lampu tetap menyala?"
+ },
+ {
+  "title": "Hari 25: Lawan yang Membaca Kita",
+  "lines": [
+   ["Sasha", "Waspada! MANTIS mulai menguji lapisan pertahanan kita yang paling lemah dan mengalihkan serangannya ke sana."],
+   ["Pak Darma", "Berarti tidak boleh ada satu alat pertahanan pun yang tertinggal levelnya."]
+  ],
+  "mantis": "Firewall-mu tebal, tapi bagaimana dengan celah di sebelahnya?"
+ },
+ {
+  "title": "Hari 26: Dilema Otomasi",
+  "lines": [
+   ["Sasha", "Auto-Block sangat cepat, tetapi di trafik padat ia mudah salah mengira warga sebagai penyerang."],
+   ["Pak Darma", "Gunakan pertimbanganmu sebagai Lead Defender. Kecepatan tanpa akurasi bisa berbalik menyerang kita."]
+  ],
+  "mantis": "Percayakan semuanya pada mesin, dan lihat siapa yang akan diblokirnya."
+ },
+ {
+  "title": "Hari 27: Kalibrasi Akhir",
+  "lines": [
+   ["Sasha", "Tinggal tiga hari puncak. Hari ini kesempatan terakhir merapikan pertahanan sebelum serangan total."],
+   ["Pak Darma", "Seluruh kota bersiap untuk akhir pekan penutupan Festival Arunika."]
+  ],
+  "mantis": "Hitung mundur dimulai. Tiga hari menuju Blackout."
+ },
+ {
+  "title": "Hari 28: Gelombang Pembuka Blackout",
+  "lines": [
+   ["Sasha", "MANTIS mulai melepas scan, brute force, dan DDoS secara bersamaan dari puluhan alamat."],
+   ["Pak Darma", "Seluruh warga memadati alun-alun malam ini. Jangan sampai kota gelap."]
+  ],
+  "mantis": "Inilah Operation Blackout. Mari lihat seberapa kuat Arunika Grid."
+ },
+ {
+  "title": "Hari 29: Malam Sebelum Penentuan",
+  "lines": [
+   ["Pak Darma", "Besok adalah hari ke-30, malam penutupan Festival. Semua mata tertuju pada SOC kita."],
+   ["Sasha", "Kamu sudah membangun pertahanan dari hari pertama hingga hari ini. Tetap tenang dan baca setiap alert."]
+  ],
+  "mantis": "Satu hari lagi. Semua sumber daya kami akan turun besok."
+ },
+ {
+  "title": "Hari 30: Puncak Operation Blackout",
+  "lines": [
+   ["Pak Darma", "Hari terakhir! Ratusan ribu warga merayakan penutupan Festival Arunika secara langsung dan daring."],
+   ["Sasha", "Ini ujian akhir defense in depth. Jaga semua layanan tetap hidup sampai detik terakhir!"]
+  ],
+  "mantis": "Malam ini, seluruh Kota Arunika akan padam—kecuali kalian mampu menghentikan kami."
  }
 ]

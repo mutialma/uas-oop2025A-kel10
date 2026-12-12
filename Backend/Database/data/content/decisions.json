@@ -1,186 +1,234 @@
 [
  {
   "speaker": "Pak Darma",
-  "question": "Anggaran tambahan 40 credits bisa cair hari ini, asal portal warga tidak pernah ditutup untuk pemeliharaan.",
+  "question": "Anggaran tambahan 40 credits bisa cair hari ini, asal portal warga tidak ditutup untuk pemeliharaan.",
   "options": [
-   {
-    "text": "Terima anggaran",
-    "effect": "+40 credits, kerusakan serangan +25% hari ini",
-    "credits": 40,
-    "trust": 0,
-    "heal": 0,
-    "modifier": {
-     "dmg": 1.25
-    },
-    "label": "Tanpa jendela pemeliharaan, kerusakan +25%",
-    "tag": "darma",
-    "reward": "Pak Darma: Bagus. Warga tidak akan pernah melihat layar pemeliharaan."
-   },
-   {
-    "text": "Minta jendela pemeliharaan",
-    "effect": "Semua layanan pulih +20% kesehatan",
-    "credits": 0,
-    "trust": 0,
-    "heal": 20,
-    "modifier": {},
-    "label": "",
-    "tag": "sasha",
-    "reward": "Sasha: Keputusan bijak. Layanan yang dirawat lebih tahan diserang."
-   }
+   {"text": "Terima anggaran", "effect": "+40 credits, kerusakan serangan +25% hari ini", "credits": 40, "trust": 0, "heal": 0, "modifier": {"dmg": 1.25}, "label": "Tanpa pemeliharaan, kerusakan +25%", "tag": "darma", "reward": "Pak Darma: Bagus. Warga tidak akan melihat layar pemeliharaan."},
+   {"text": "Minta jendela pemeliharaan", "effect": "Semua layanan pulih +20% kesehatan", "credits": 0, "trust": 0, "heal": 20, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Keputusan bijak. Layanan yang terawat lebih tahan serangan."}
   ]
  },
  {
   "speaker": "Sasha",
-  "question": "Aku bisa memasang pembatasan login yang agresif. Tebak sandi jadi jauh lebih sulit, tetapi warga yang salah ketik sandi ikut terkunci sebentar.",
+  "question": "Kita bisa menyembunyikan banner versi layanan pada port publik agar pemindai kesulitan memetakan sistem.",
   "options": [
-   {
-    "text": "Pasang pembatasan agresif",
-    "effect": "Kerusakan serangan -30%, kepercayaan publik -5",
-    "credits": 0,
-    "trust": -5,
-    "heal": 0,
-    "modifier": {
-     "dmg": 0.7
-    },
-    "label": "Login diperketat, kerusakan -30%",
-    "tag": "sasha",
-    "reward": "Sasha: Warga mungkin mengeluh sedikit, tapi DB Kependudukan jauh lebih aman."
-   },
-   {
-    "text": "Longgarkan demi warga",
-    "effect": "Kepercayaan publik +5, kerusakan serangan +15%",
-    "credits": 0,
-    "trust": 5,
-    "heal": 0,
-    "modifier": {
-     "dmg": 1.15
-    },
-    "label": "Login dilonggarkan, kerusakan +15%",
-    "tag": "darma",
-    "reward": "Sasha: Oke, tapi kita harus lebih waspada. Pintu yang longgar pasti dicoba penyerang."
-   }
+   {"text": "Terapkan banner hardening", "effect": "-15 credits, kerusakan serangan -15% hari ini", "credits": -15, "trust": 0, "heal": 0, "modifier": {"dmg": 0.85}, "label": "Banner disembunyikan, kerusakan -15%", "tag": "sasha", "reward": "Sasha: Pemindai sekarang mendapat informasi minimal."},
+   {"text": "Biarkan standar untuk kompatibilitas", "effect": "+15 credits", "credits": 15, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Integrasi aplikasi mitra tetap berjalan lancar."}
   ]
  },
  {
   "speaker": "Pak Darma",
-  "question": "Festival sudah dibuka. Saya ingin mengumumkan ke publik bahwa sistem kota aman sepenuhnya. Setuju?",
+  "question": "Tim kecamatan minta port manajemen 8080 tetap dibuka sementara agar mudah diakses dari rumah.",
   "options": [
-   {
-    "text": "Umumkan sistem aman",
-    "effect": "Kepercayaan publik +10, tetapi dampak serangan ke kepercayaan 2x lipat hari ini",
-    "credits": 0,
-    "trust": 10,
-    "heal": 0,
-    "modifier": {
-     "tl": 2
-    },
-    "label": "Janji publik, dampak serangan ke kepercayaan 2x",
-    "tag": "darma",
-    "reward": "Pak Darma: Warga tenang. Sekarang tugasmu menepati janji itu."
-   },
-   {
-    "text": "Umumkan secara jujur",
-    "effect": "Kepercayaan publik +4",
-    "credits": 0,
-    "trust": 4,
-    "heal": 0,
-    "modifier": {},
-    "label": "",
-    "tag": "sasha",
-    "reward": "Sasha: Janji yang tidak bisa dijamin lebih berbahaya daripada kejujuran. Pilihan yang matang."
-   }
+   {"text": "Izinkan sementara", "effect": "Kepercayaan +6, kerusakan serangan +20%", "credits": 0, "trust": 6, "heal": 0, "modifier": {"dmg": 1.2}, "label": "Port 8080 terbuka, kerusakan +20%", "tag": "darma", "reward": "Pak Darma: Tim kecamatan berterima kasih atas kemudahannya."},
+   {"text": "Tutup dari internet, wajibkan VPN", "effect": "Kepercayaan -4, kerusakan serangan -20%", "credits": 0, "trust": -4, "heal": 0, "modifier": {"dmg": 0.8}, "label": "Akses lewat VPN saja, kerusakan -20%", "tag": "sasha", "reward": "Sasha: Prinsip least privilege menyelamatkan perimeter kita."}
   ]
  },
  {
   "speaker": "Sasha",
-  "question": "Aku bisa menarik analis dari tim lain untuk membantu menyaring alert, tetapi proyek mereka tertunda.",
+  "question": "Aturan firewall lama bisa langsung dihapus sekarang, atau diaudit perlahan dengan biaya lembur.",
   "options": [
-   {
-    "text": "Pinjam analis",
-    "effect": "Selidiki gratis hari ini, -10 credits",
-    "credits": -10,
-    "trust": 0,
-    "heal": 0,
-    "modifier": {
-     "freeInv": 1
-    },
-    "label": "Analis pinjaman, Selidiki gratis",
-    "tag": "sasha",
-    "reward": "Sasha: Dua pasang mata lebih baik. Pakai Selidiki sebanyak yang perlu."
-   },
-   {
-    "text": "Tetap berdua saja",
-    "effect": "+20 credits",
-    "credits": 20,
-    "trust": 0,
-    "heal": 0,
-    "modifier": {},
-    "label": "",
-    "tag": "darma",
-    "reward": "Pak Darma: Hemat anggaran, saya suka."
-   }
-  ]
- },
- {
-  "speaker": "Sasha",
-  "question": "Aku bisa memasang sensor tambahan di semua jalur masuk supaya hampir semua serangan terdeteksi. Biayanya 30 credits.",
-  "options": [
-   {
-    "text": "Pasang sensor tambahan",
-    "effect": "-30 credits, semua serangan terdeteksi hari ini",
-    "credits": -30,
-    "trust": 0,
-    "heal": 0,
-    "modifier": {
-     "sense": 1
-    },
-    "label": "Sensor tambahan, semua serangan terdeteksi",
-    "tag": "sasha",
-    "reward": "Sasha: Sekarang tidak ada yang bisa menyelinap diam-diam."
-   },
-   {
-    "text": "Simpan credits",
-    "effect": "+25 credits",
-    "credits": 25,
-    "trust": 0,
-    "heal": 0,
-    "modifier": {},
-    "label": "",
-    "tag": "darma",
-    "reward": "Pak Darma: Anggaran aman untuk puncak Festival."
-   }
+   {"text": "Audit menyeluruh hari ini", "effect": "-20 credits, semua serangan terdeteksi", "credits": -20, "trust": 0, "heal": 0, "modifier": {"sense": 1}, "label": "Audit firewall, semua serangan terdeteksi", "tag": "sasha", "reward": "Sasha: Peta aturan bersih dan sensor membaca semua jalur."},
+   {"text": "Tunda audit, simpan anggaran", "effect": "+20 credits", "credits": 20, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Dana kita fokuskan ke operasional harian dulu."}
   ]
  },
  {
   "speaker": "Pak Darma",
-  "question": "Alun-alun penuh warga malam ini. Kita bisa tetap membuka semua layanan, atau mematikan fitur non-esensial di portal untuk memperkecil permukaan serangan.",
+  "question": "Menjelang akhir minggu pertama, kita bisa merilis laporan transparansi keamanan atau fokus penuh di ruang SOC.",
   "options": [
-   {
-    "text": "Tetap buka semua layanan",
-    "effect": "Kepercayaan publik +10, kerusakan serangan +20%",
-    "credits": 0,
-    "trust": 10,
-    "heal": 0,
-    "modifier": {
-     "dmg": 1.2
-    },
-    "label": "Semua layanan terbuka, kerusakan +20%",
-    "tag": "darma",
-    "reward": "Pak Darma: Warga harus merasakan Festival yang utuh."
-   },
-   {
-    "text": "Matikan fitur non-esensial",
-    "effect": "Kepercayaan publik -10, kerusakan serangan -20%",
-    "credits": 0,
-    "trust": -10,
-    "heal": 0,
-    "modifier": {
-     "dmg": 0.8
-    },
-    "label": "Fitur non-esensial dimatikan, kerusakan -20%",
-    "tag": "sasha",
-    "reward": "Sasha: Permukaan serangan lebih kecil berarti lebih sedikit yang harus dijaga."
-   }
+   {"text": "Rilis laporan keamanan publik", "effect": "Kepercayaan +8, dampak serangan ke kepercayaan 1.5x", "credits": 0, "trust": 8, "heal": 0, "modifier": {"tl": 1.5}, "label": "Sorotan publik, penalti trust 1.5x", "tag": "darma", "reward": "Pak Darma: Warga senang melihat keterbukaan kita."},
+   {"text": "Fokus perkuat infrastruktur internal", "effect": "Semua layanan pulih +15% kesehatan", "credits": 0, "trust": 0, "heal": 15, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Kesehatan node kembali prima sebelum minggu kedua."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Aku bisa memasang pembatasan login yang agresif. Tebak sandi jauh lebih sulit, tetapi warga yang salah ketik ikut terkunci sebentar.",
+  "options": [
+   {"text": "Pasang pembatasan agresif", "effect": "Kerusakan serangan -30%, kepercayaan publik -5", "credits": 0, "trust": -5, "heal": 0, "modifier": {"dmg": 0.7}, "label": "Login diperketat, kerusakan -30%", "tag": "sasha", "reward": "Sasha: DB Kependudukan jauh lebih aman dari tebakan massal."},
+   {"text": "Longgarkan demi kenyamanan warga", "effect": "Kepercayaan publik +5, kerusakan serangan +15%", "credits": 0, "trust": 5, "heal": 0, "modifier": {"dmg": 1.15}, "label": "Login longgar, kerusakan +15%", "tag": "darma", "reward": "Sasha: Baik, tapi kita harus ekstra sigap memblokir IP pelaku."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Kita bisa mewajibkan autentikasi dua faktor (MFA) untuk seluruh admin portal dan operator dinas hari ini.",
+  "options": [
+   {"text": "Wajibkan MFA sekarang", "effect": "-15 credits, kerusakan serangan -25%", "credits": -15, "trust": 2, "heal": 0, "modifier": {"dmg": 0.75}, "label": "MFA aktif, kerusakan -25%", "tag": "sasha", "reward": "Sasha: Kredensial bocor tidak lagi cukup untuk masuk."},
+   {"text": "Tunda sampai minggu depan", "effect": "+15 credits", "credits": 15, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Staf lapangan tidak perlu repot setup token hari ini."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Akses SSH server cadangan masih memakai kata sandi. Ingin langsung beralih ke SSH key?",
+  "options": [
+   {"text": "Paksa SSH key saja", "effect": "Kerusakan -20%, kepercayaan -3", "credits": 0, "trust": -3, "heal": 0, "modifier": {"dmg": 0.8}, "label": "SSH key wajib, kerusakan -20%", "tag": "sasha", "reward": "Sasha: Login kata sandi di SSH dimatikan. Brute force tidak mempan."},
+   {"text": "Pertahankan login sandi sementara", "effect": "+25 credits", "credits": 25, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Operasional darurat tetap mudah diakses."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Aku bisa meminjam analis dari tim lain untuk menyaring alert scan dan brute force hari ini.",
+  "options": [
+   {"text": "Pinjam analis", "effect": "Selidiki gratis hari ini, -10 credits", "credits": -10, "trust": 0, "heal": 0, "modifier": {"freeInv": 1}, "label": "Analis pinjaman, Selidiki gratis", "tag": "sasha", "reward": "Sasha: Gunakan Selidiki sesering mungkin tanpa ragu."},
+   {"text": "Tetap berdua saja", "effect": "+20 credits", "credits": 20, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Hemat anggaran untuk upgrade alat."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Sensor IDS perlu dikalibrasi ulang agar lebih sensitif terhadap pola scan halus.",
+  "options": [
+   {"text": "Kalibrasi sensor penuh", "effect": "-25 credits, semua serangan terdeteksi hari ini", "credits": -25, "trust": 0, "heal": 0, "modifier": {"sense": 1}, "label": "Sensor tajam, semua serangan terdeteksi", "tag": "sasha", "reward": "Sasha: Tidak ada serangan yang lolos dari radar hari ini."},
+   {"text": "Gunakan profil bawaan", "effect": "+15 credits", "credits": 15, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Sensor standar tetap ringan di server."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Pengumpulan log terpusat membutuhkan ruang penyimpanan tambahan sebesar 20 credits.",
+  "options": [
+   {"text": "Danai penyimpanan log terpusat", "effect": "-20 credits, Selidiki gratis, kesehatan +10%", "credits": -20, "trust": 0, "heal": 10, "modifier": {"freeInv": 1}, "label": "Log terpusat, Selidiki gratis", "tag": "sasha", "reward": "Sasha: Korelasi bukti kini instan dan gratis."},
+   {"text": "Pakai rotasi log lokal saja", "effect": "+20 credits", "credits": 20, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Anggaran kita simpan untuk pertahanan aktif."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Festival Arunika dibuka! Saya ingin mengumumkan ke publik bahwa sistem kota aman sepenuhnya. Setuju?",
+  "options": [
+   {"text": "Umumkan sistem aman", "effect": "Kepercayaan +10, dampak serangan ke kepercayaan 2x", "credits": 0, "trust": 10, "heal": 0, "modifier": {"tl": 2}, "label": "Janji publik, penalti trust 2x", "tag": "darma", "reward": "Pak Darma: Warga tenang. Sekarang jaga janji itu."},
+   {"text": "Sampaikan secara jujur dan realistis", "effect": "Kepercayaan +4", "credits": 0, "trust": 4, "heal": 0, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Kejujuran menjaga kredibilitas SOC saat krisis."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Trafik ke Lampu Lalu Lintas padat. Kita bisa mengaktifkan mode prioritas paket kontrol kota.",
+  "options": [
+   {"text": "Aktifkan prioritas jaringan kontrol", "effect": "-15 credits, kerusakan serangan -20%", "credits": -15, "trust": 0, "heal": 0, "modifier": {"dmg": 0.8}, "label": "Prioritas kontrol aktif, kerusakan -20%", "tag": "sasha", "reward": "Sasha: Paket lampu lalu lintas mendapat jalur khusus."},
+   {"text": "Biarkan alokasi bandwidth merata", "effect": "Kepercayaan +5", "credits": 0, "trust": 5, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Akses portal warga tetap terasa cepat."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Menandai setengah perjalanan 30 hari: ada dana stimulus 35 credits jika kita membuka fitur streaming langsung alun-alun.",
+  "options": [
+   {"text": "Buka fitur streaming", "effect": "+35 credits, kerusakan serangan +20%", "credits": 35, "trust": 0, "heal": 0, "modifier": {"dmg": 1.2}, "label": "Streaming dibuka, kerusakan +20%", "tag": "darma", "reward": "Pak Darma: Antusiasme warga memuncak dengan siaran langsung."},
+   {"text": "Tolak demi menjaga kapasitas bandwidth", "effect": "Semua layanan pulih +15% kesehatan", "credits": 0, "trust": 0, "heal": 15, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Kapasitas cadangan aman untuk menahan DDoS."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Penyerang menyamarkan banjir request sebagai browser normal. Aktifkan tantangan verifikasi ringan?",
+  "options": [
+   {"text": "Aktifkan tantangan verifikasi", "effect": "Kerusakan -25%, kepercayaan -4", "credits": 0, "trust": -4, "heal": 0, "modifier": {"dmg": 0.75}, "label": "Tantangan aktif, kerusakan -25%", "tag": "sasha", "reward": "Sasha: Bot otomatis tertahan sebelum mencapai aplikasi."},
+   {"text": "Pertahankan akses tanpa hambatan", "effect": "Kepercayaan +6, kerusakan +15%", "credits": 0, "trust": 6, "heal": 0, "modifier": {"dmg": 1.15}, "label": "Tanpa verifikasi, kerusakan +15%", "tag": "darma", "reward": "Pak Darma: Warga bisa langsung masuk tanpa layar tunggu."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Packet capture penuh di gateway membutuhkan sumber daya tambahan, tapi membuat investigasi jauh lebih cepat.",
+  "options": [
+   {"text": "Jalankan packet capture", "effect": "-15 credits, Selidiki gratis hari ini", "credits": -15, "trust": 0, "heal": 0, "modifier": {"freeInv": 1}, "label": "Packet capture aktif, Selidiki gratis", "tag": "sasha", "reward": "Sasha: Semua bukti paket tersedia seketika."},
+   {"text": "Andalkan ringkasan log saja", "effect": "+15 credits", "credits": 15, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Hemat beban CPU dan anggaran."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Beberapa subnet kantor pelayanan sempat hampir terblokir kemarin. Perlukah menyusun daftar whitelist resmi?",
+  "options": [
+   {"text": "Susun dan verifikasi whitelist", "effect": "-10 credits, kepercayaan +8", "credits": -10, "trust": 8, "heal": 0, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Layanan kota kini terdata rapi dan minim false positive."},
+   {"text": "Gunakan pengecualian manual saja", "effect": "+15 credits", "credits": 15, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Tidak perlu mengubah konfigurasi saat trafik ramai."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Kita melihat awal rantai Kill Chain: scan dan brute force saling terhubung. Pasang sensor korelasi?",
+  "options": [
+   {"text": "Pasang sensor korelasi", "effect": "-30 credits, semua serangan terdeteksi hari ini", "credits": -30, "trust": 0, "heal": 0, "modifier": {"sense": 1}, "label": "Sensor korelasi, semua serangan terdeteksi", "tag": "sasha", "reward": "Sasha: Sekarang setiap tahap rantai serangan terlihat jelas."},
+   {"text": "Simpan credits untuk upgrade", "effect": "+25 credits", "credits": 25, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Anggaran siap untuk memperkuat Rate Limiter."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Serangan bertahap hari ini memakai DDoS sebagai pengalih. Mau fokus menjaga node inti?",
+  "options": [
+   {"text": "Pertebal proteksi node inti", "effect": "Kerusakan -20%, kepercayaan -4", "credits": 0, "trust": -4, "heal": 0, "modifier": {"dmg": 0.8}, "label": "Fokus node inti, kerusakan -20%", "tag": "sasha", "reward": "Sasha: DB Kependudukan dan Router Pusat jadi jauh lebih kokoh."},
+   {"text": "Jaga kenyamanan portal warga", "effect": "Kepercayaan +6, kerusakan +15%", "credits": 0, "trust": 6, "heal": 0, "modifier": {"dmg": 1.15}, "label": "Prioritas portal, kerusakan +15%", "tag": "darma", "reward": "Pak Darma: Warga merasakan akses portal yang tetap responsif."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Akhir minggu ketiga! Kita punya kesempatan melakukan refresh perangkat jaringan di luar jam sibuk.",
+  "options": [
+   {"text": "Lakukan pemeliharaan penuh", "effect": "Semua layanan pulih +25% kesehatan", "credits": 0, "trust": -2, "heal": 25, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Semua layanan pulih dan siap menghadapi fase akhir."},
+   {"text": "Terima bonus kesiagaan operasional", "effect": "+30 credits", "credits": 30, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Dana tambahan siap dipakai untuk pertahanan."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Jika ada layanan tersentuh insiden, kita bisa langsung mengisolasi sementara atau tetap membiarkannya melayani warga.",
+  "options": [
+   {"text": "Siapkan skrip isolasi cepat", "effect": "-15 credits, kerusakan serangan -25%", "credits": -15, "trust": 0, "heal": 0, "modifier": {"dmg": 0.75}, "label": "Containment cepat, kerusakan -25%", "tag": "sasha", "reward": "Sasha: Begitu ada anomali, penyebaran langsung tertahan."},
+   {"text": "Pertahankan ketersediaan maksimal", "effect": "Kepercayaan +5, dampak ke trust 1.5x", "credits": 0, "trust": 5, "heal": 0, "modifier": {"tl": 1.5}, "label": "Tanpa isolasi, penalti trust 1.5x", "tag": "darma", "reward": "Pak Darma: Jangan sampai warga mendapati layanan mati mendadak."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Audit proses dan cron job menyeluruh butuh bantuan konsultan SOC sebesar 20 credits.",
+  "options": [
+   {"text": "Sewa konsultan audit", "effect": "-20 credits, Selidiki gratis, kesehatan +10%", "credits": -20, "trust": 0, "heal": 10, "modifier": {"freeInv": 1}, "label": "Audit SOC, Selidiki gratis", "tag": "sasha", "reward": "Sasha: Sistem bersih dari persistensi dan investigasi gratis hari ini."},
+   {"text": "Tangani dengan tim internal", "effect": "+20 credits", "credits": 20, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Tim kita sudah cukup terlatih menangani ini."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Warga memuji respons kita sejauh ini. Ingin mengalokasikan dana ke perbaikan infrastruktur atau humas?",
+  "options": [
+   {"text": "Perbaikan infrastruktur server", "effect": "Semua layanan pulih +20% kesehatan", "credits": 0, "trust": 0, "heal": 20, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Node kritis mendapat cadangan daya dan kapasitas baru."},
+   {"text": "Kampanye edukasi keamanan warga", "effect": "Kepercayaan +8, +10 credits", "credits": 10, "trust": 8, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Warga makin sadar pentingnya menjaga keamanan akun mereka."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "MANTIS beradaptasi membidik titik terlemah kita. Pasang sensor penuh untuk membaca pengalihan serangan?",
+  "options": [
+   {"text": "Aktifkan sensor adaptif penuh", "effect": "-25 credits, semua serangan terdeteksi", "credits": -25, "trust": 0, "heal": 0, "modifier": {"sense": 1}, "label": "Sensor adaptif, semua serangan terdeteksi", "tag": "sasha", "reward": "Sasha: Ke mana pun MANTIS berbelok, kita melihatnya lebih dulu."},
+   {"text": "Fokus hemat anggaran untuk upgrade", "effect": "+25 credits", "credits": 25, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Beli upgrade yang masih tertinggal dengan dana ini."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Dengan trafik tinggi, aktifkan kebijakan respons super cepat atau tetap utamakan verifikasi manual?",
+  "options": [
+   {"text": "Utamakan verifikasi manual akurat", "effect": "Selidiki gratis, kepercayaan +5", "credits": 0, "trust": 5, "heal": 0, "modifier": {"freeInv": 1}, "label": "Verifikasi manual, Selidiki gratis", "tag": "sasha", "reward": "Sasha: Tidak ada warga yang salah terblokir hari ini."},
+   {"text": "Terapkan filter agresif", "effect": "Kerusakan -20%, kepercayaan -6", "credits": 0, "trust": -6, "heal": 0, "modifier": {"dmg": 0.8}, "label": "Filter agresif, kerusakan -20%", "tag": "darma", "reward": "Pak Darma: Yang penting infrastruktur kota tetap utuh."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Sebelum babak final 3 hari terakhir, apakah kita menyisihkan anggaran darurat atau memulihkan layanan dulu?",
+  "options": [
+   {"text": "Pulihkan seluruh node sekarang", "effect": "Semua layanan pulih +30% kesehatan", "credits": 0, "trust": 0, "heal": 30, "modifier": {}, "label": "", "tag": "sasha", "reward": "Sasha: Semua sistem berada dalam kondisi puncak untuk menghadapi Blackout."},
+   {"text": "Amankan dana cadangan darurat", "effect": "+40 credits", "credits": 40, "trust": 0, "heal": 0, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Modal 40 credits tambahan siap untuk hari puncak."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Operation Blackout dimulai! Tetap buka seluruh fitur hiburan Festival atau matikan fitur non-esensial?",
+  "options": [
+   {"text": "Tetap buka semua layanan", "effect": "Kepercayaan +10, kerusakan serangan +20%", "credits": 0, "trust": 10, "heal": 0, "modifier": {"dmg": 1.2}, "label": "Semua layanan terbuka, kerusakan +20%", "tag": "darma", "reward": "Pak Darma: Warga menikmati Festival secara utuh!"},
+   {"text": "Matikan fitur non-esensial", "effect": "Kepercayaan -8, kerusakan serangan -20%", "credits": 0, "trust": -8, "heal": 0, "modifier": {"dmg": 0.8}, "label": "Fitur non-esensial dimatikan, kerusakan -20%", "tag": "sasha", "reward": "Sasha: Permukaan serangan mengecil drastis."}
+  ]
+ },
+ {
+  "speaker": "Sasha",
+  "question": "Gelombang terkoordinasi makin deras. Mau pasang paket sensor + analis penuh untuk hari ke-29?",
+  "options": [
+   {"text": "Kerahkan seluruh kemampuan deteksi", "effect": "-30 credits, semua serangan terdeteksi & Selidiki gratis", "credits": -30, "trust": 0, "heal": 0, "modifier": {"sense": 1, "freeInv": 1}, "label": "Deteksi penuh & Selidiki gratis", "tag": "sasha", "reward": "Sasha: Penglihatan SOC kita 100% jernih hari ini."},
+   {"text": "Bertahan dengan sumber daya yang ada", "effect": "+20 credits, semua layanan pulih +15%", "credits": 20, "trust": 0, "heal": 15, "modifier": {}, "label": "", "tag": "darma", "reward": "Pak Darma: Saldo dan kondisi layanan terjaga untuk hari terakhir."}
+  ]
+ },
+ {
+  "speaker": "Pak Darma",
+  "question": "Hari ke-30, malam penutupan Festival Arunika! Pilih strategi akhir kita.",
+  "options": [
+   {"text": "Mode Benteng Penuh (Pertahanan Maksimal)", "effect": "Kerusakan -25%, semua layanan pulih +20%, kepercayaan -5", "credits": 0, "trust": -5, "heal": 20, "modifier": {"dmg": 0.75}, "label": "Benteng penuh, kerusakan -25%", "tag": "sasha", "reward": "Sasha: Seluruh lapisan pertahanan terkunci rapat. Ayo tuntaskan 30 hari ini!"},
+   {"text": "Mode Layanan Penuh (Kepercayaan Maksimal)", "effect": "+30 credits, kepercayaan +10, dampak trust 1.5x", "credits": 30, "trust": 10, "heal": 0, "modifier": {"tl": 1.5}, "label": "Layanan penuh, penalti trust 1.5x", "tag": "darma", "reward": "Pak Darma: Malam ini kota merayakan kemenangan bersama warga!"}
   ]
  }
 ]
