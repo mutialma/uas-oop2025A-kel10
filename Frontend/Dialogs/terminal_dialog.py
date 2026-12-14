@@ -57,6 +57,7 @@ class TerminalDialog(ModalDialog):
             height=28,
             corner_radius=8,
             font=theme.FONT_S,
+            click_sound=None,
         ).pack(side="right", padx=(0, 8), pady=4)
         self.widget(row)
 
@@ -90,10 +91,12 @@ class TerminalDialog(ModalDialog):
         self._say("$ " + raw, "tc")
         res = self._term.submit(raw)
         if res.kind == "wrong":
+            theme.sound.play("term_err")
             self._say(res.text, "te")
         elif res.kind == "skip":
             self._review()
         elif res.kind == "ok":
+            theme.sound.play("term_ok")
             self._say(res.text)
             if res.finished:
                 self._review()

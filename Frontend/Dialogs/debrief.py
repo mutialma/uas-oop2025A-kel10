@@ -2,6 +2,7 @@ import customtkinter as ctk
 
 from Backend.Controller.analytics import LABEL
 from Backend.Controller.session import NEED
+from Frontend.Layout import theme
 from .base import ModalDialog
 from .recap import RecapChart
 
@@ -46,7 +47,10 @@ class DebriefDialog(ModalDialog):
         self.card("Pak Darma", verdict + ("" if r.won_campaign else f" Anggaran besok: +{r.next_budget} credits."))
         self.subheading("Kuis Cepat")
         self.para(s.quiz.question)
-        self._quiz_buttons = [self.option_button(o, lambda i=i: self._answer(i)) for i, o in enumerate(s.quiz.options)]
+        self._quiz_buttons = [
+            self.option_button(o, lambda i=i: self._answer(i), click_sound=None)
+            for i, o in enumerate(s.quiz.options)
+        ]
         self._fb_slot = ctk.CTkFrame(self.content_parent, fg_color="transparent")
         self._fb_slot.pack(fill="x", pady=(4, 6))
         self.add_button("Lihat Akhir Cerita" if r.won_campaign else f"Lanjut ke Hari {s.day + 1}", on_next)
@@ -56,6 +60,7 @@ class DebriefDialog(ModalDialog):
         if self._s.quiz_answer is not None:
             return
         ok = self._s.answer_quiz(i)
+        theme.sound.play("quiz_ok" if ok else "quiz_bad")
         correct_idx = self._s.quiz.answer
         for idx, b in enumerate(self._quiz_buttons):
             b.configure(state="disabled")

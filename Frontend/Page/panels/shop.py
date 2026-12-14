@@ -30,6 +30,7 @@ class ShopPanel(Panel):
                 height=30,
                 corner_radius=9,
                 font=theme.FONT_S,
+                click_sound=None,
             )
             btn.pack(side="right", padx=8, pady=6)
             self._rows[d.key] = (lbl, btn)
