@@ -1,122 +1,286 @@
-"""ModalDialog: jendela modal dengan isi bergulir dan baris tombol."""
+"""ModalDialog: jendela modal CustomTkinter dengan isi bergulir dan tombol membulat."""
 from __future__ import annotations
 
+import textwrap
 import tkinter as tk
-from tkinter import ttk
+import customtkinter as ctk
 
 from Frontend.Layout import theme
 
+_TAG_COLORS = {"good": theme.OK, "bad": theme.BAD, "warn": theme.WARN}
 
-class ModalDialog(tk.Toplevel):
+
+class ModalDialog(ctk.CTkToplevel):
     def __init__(self, parent, title: str, width: int = 640, height: int = 600, closable: bool = False):
         super().__init__(parent)
         self.title(title)
-        self.configure(bg=theme.PANEL)
+        self.configure(fg_color=theme.PANEL)
         self.transient(parent)
         self.resizable(False, True)
-        px, py = parent.winfo_rootx(), parent.winfo_rooty()
-        pw, ph = parent.winfo_width(), parent.winfo_height()
+        px = parent.winfo_rootx() if parent.winfo_width() > 1 else 0
+        py = parent.winfo_rooty() if parent.winfo_height() > 1 else 0
+        pw = parent.winfo_width() if parent.winfo_width() > 1 else self.winfo_screenwidth()
+        ph = parent.winfo_height() if parent.winfo_height() > 1 else self.winfo_screenheight()
         self.geometry(f"{width}x{height}+{px + max(0, (pw - width) // 2)}+{py + max(0, (ph - height) // 3)}")
-        if closable:
-            self.protocol("WM_DELETE_WINDOW", self.close)
-        else:
-            self.protocol("WM_DELETE_WINDOW", lambda: None)
+        self.protocol("WM_DELETE_WINDOW", self.close if closable else (lambda: None))
         self._width = width
-        self._text = tk.Text(self, bg=theme.PANEL, fg=theme.TEXT, relief="flat", wrap="word", padx=16, pady=12,
-                             font=theme.FONT, cursor="arrow", highlightthickness=0, spacing3=4)
-        sb = ttk.Scrollbar(self, command=self._text.yview)
-        self._buttons = ttk.Frame(self, style="Card.TFrame", padding=(14, 8))
-        self._buttons.pack(side="bottom", fill="x")
-        sb.pack(side="right", fill="y")
-        self._text.pack(side="left", fill="both", expand=True)
-        self._text.configure(yscrollcommand=sb.set)
-        t = self._text
-        t.tag_configure("h", font=theme.FONT_H, foreground=theme.TEXT, spacing1=4, spacing3=6)
-        t.tag_configure("h2", font=theme.FONT_B, foreground=theme.ACCENT, spacing1=12, spacing3=4)
-        t.tag_configure("muted", foreground=theme.MUTED)
-        t.tag_configure("b", font=theme.FONT_B, foreground=theme.ACCENT)
-        t.tag_configure("star", font=("Segoe UI", 26), foreground=theme.WARN, justify="center")
-        t.tag_configure("card", background=theme.CARD, lmargin1=8, lmargin2=8, rmargin=8, spacing1=4, spacing3=4)
-        t.tag_configure("mantis", background=theme.CARD, foreground=theme.TEXT, lmargin1=8, lmargin2=8,
-                        font=("Segoe UI", 10, "italic"))
-        t.tag_configure("mantis_h", background=theme.CARD, foreground=theme.BAD, font=theme.FONT_B,
-                        lmargin1=8, lmargin2=8)
-        t.tag_configure("code", font=theme.MONO, foreground=theme.OK, background=theme.TERM_BG)
-        t.tag_configure("good", foreground=theme.OK)
-        t.tag_configure("bad", foreground=theme.BAD)
-        t.tag_configure("warn", foreground=theme.WARN)
-        self.after(10, self._grab)
+        self._wrap = max(260, width - 96)
+
+        self._buttons = ctk.CTkFrame(
+            self,
+            fg_color=theme.CARD,
+            corner_radius=12,
+            border_width=1,
+            border_color=theme.LINE_SOFT,
+        )
+        self._buttons.pack(side="bottom", fill="x", padx=14, pady=(4, 12))
+
+        self._scroll = ctk.CTkScrollableFrame(
+            self,
+            fg_color="transparent",
+            scrollbar_button_color=theme.LINE,
+            scrollbar_button_hover_color=theme.ACCENT,
+        )
+        self._scroll.pack(fill="both", expand=True, padx=14, pady=(12, 6))
+        self.after(20, self._grab)
+
+    @property
+    def content_parent(self):
+        return self._scroll
 
     def _grab(self):
         try:
+            self.lift()
             self.grab_set()
             self.focus_set()
         except tk.TclError:
             pass
 
     # --- builder ---
-    def heading(self, text):
-        self._text.insert("end", text + "\n", "h")
+    def heading(self, text: str):
+        ctk.CTkLabel(
+            self._scroll,
+            text=text,
+            text_color=theme.TEXT,
+            font=("Segoe UI", 18, "bold"),
+            anchor="w",
+            justify="left",
+            wraplength=self._wrap,
+        ).pack(fill="x", padx=4, pady=(2, 8))
 
-    def subheading(self, text):
-        self._text.insert("end", text + "\n", "h2")
+    def subheading(self, text: str):
+        ctk.CTkLabel(
+            self._scroll,
+            text=text.upper(),
+            text_color=theme.ACCENT,
+            font=theme.FONT_B,
+            anchor="w",
+        ).pack(fill="x", padx=4, pady=(12, 4))
 
-    def para(self, text, muted=False):
-        self._text.insert("end", text + "\n", "muted" if muted else ())
+    def para(self, text: str, muted: bool = False):
+        ctk.CTkLabel(
+            self._scroll,
+            text=text,
+            text_color=theme.MUTED if muted else theme.TEXT,
+            font=theme.FONT_S if muted else theme.FONT,
+            anchor="w",
+            justify="left",
+            wraplength=self._wrap,
+        ).pack(fill="x", padx=4, pady=(2, 6))
 
-    def card(self, label, text, tag=None):
-        t = self._text
-        t.insert("end", f"{label}: " if label else "", ("card", "b"))
-        t.insert("end", text + "\n", ("card",) + ((tag,) if tag else ()))
+    def card(self, label: str, text: str, tag: str | None = None, parent=None):
+        host = parent or self._scroll
+        border = _TAG_COLORS.get(tag, theme.LINE_SOFT)
+        box = ctk.CTkFrame(
+            host,
+            fg_color=theme.CARD,
+            corner_radius=10,
+            border_width=1,
+            border_color=border,
+        )
+        box.pack(fill="x", padx=2, pady=3)
+        col = _TAG_COLORS.get(tag, theme.TEXT)
+        if label and len(label) <= 2:
+            ctk.CTkLabel(
+                box,
+                text=f"{label}  {text}",
+                text_color=col,
+                font=theme.FONT,
+                anchor="w",
+                justify="left",
+                wraplength=self._wrap - 28,
+            ).pack(fill="x", padx=12, pady=8)
+        elif label:
+            ctk.CTkLabel(
+                box,
+                text=label,
+                text_color=_TAG_COLORS.get(tag, theme.ACCENT),
+                font=theme.FONT_B,
+                anchor="w",
+            ).pack(fill="x", padx=12, pady=(8, 1))
+            ctk.CTkLabel(
+                box,
+                text=text,
+                text_color=col,
+                font=theme.FONT,
+                anchor="w",
+                justify="left",
+                wraplength=self._wrap - 28,
+            ).pack(fill="x", padx=12, pady=(0, 8))
+        else:
+            ctk.CTkLabel(
+                box,
+                text=text,
+                text_color=col,
+                font=theme.FONT,
+                anchor="w",
+                justify="left",
+                wraplength=self._wrap - 28,
+            ).pack(fill="x", padx=12, pady=8)
+        return box
 
-    def mantis(self, text):
-        self._text.insert("end", "Transmisi MANTIS\n", "mantis_h")
-        self._text.insert("end", text + "\n", "mantis")
+    def mantis(self, text: str):
+        box = ctk.CTkFrame(
+            self._scroll,
+            fg_color="#1a1324",
+            corner_radius=10,
+            border_width=1,
+            border_color="#6b2839",
+        )
+        box.pack(fill="x", padx=2, pady=5)
+        ctk.CTkLabel(
+            box,
+            text="TRANSMISI MANTIS",
+            text_color=theme.BAD,
+            font=theme.FONT_B,
+            anchor="w",
+        ).pack(fill="x", padx=12, pady=(8, 2))
+        ctk.CTkLabel(
+            box,
+            text=text,
+            text_color=theme.TEXT,
+            font=("Segoe UI", 12, "italic"),
+            anchor="w",
+            justify="left",
+            wraplength=self._wrap - 28,
+        ).pack(fill="x", padx=12, pady=(0, 8))
 
-    def row(self, left, right, tag=None):
-        t = self._text
-        t.insert("end", f"{left}", "card")
-        t.insert("end", f"   {right}\n", ("card", "b") + ((tag,) if tag else ()))
+    def row(self, left: str, right: str, tag: str | None = None):
+        box = ctk.CTkFrame(
+            self._scroll,
+            fg_color=theme.CARD,
+            corner_radius=9,
+            border_width=1,
+            border_color=theme.LINE_SOFT,
+        )
+        box.pack(fill="x", padx=2, pady=2)
+        ctk.CTkLabel(
+            box, text=str(left), text_color=theme.TEXT, font=theme.FONT, anchor="w"
+        ).pack(side="left", padx=12, pady=7)
+        ctk.CTkLabel(
+            box,
+            text=str(right),
+            text_color=_TAG_COLORS.get(tag, theme.MUTED if tag == "muted" else theme.ACCENT),
+            font=theme.FONT_B,
+            anchor="e",
+        ).pack(side="right", padx=12, pady=7)
 
-    def stars(self, n):
-        self._text.insert("end", "★" * n + "☆" * (3 - n) + "\n", "star")
+    def stars(self, n: int):
+        ctk.CTkLabel(
+            self._scroll,
+            text="★" * n + "☆" * (3 - n),
+            text_color=theme.WARN,
+            font=("Segoe UI", 30),
+            anchor="center",
+        ).pack(fill="x", pady=(2, 8))
 
     def widget(self, w):
-        self._text.window_create("end", window=w)
-        self._text.insert("end", "\n")
+        w.pack(fill="x", padx=2, pady=6)
 
-    def review_item(self, goal, code, why):
-        t = self._text
-        t.insert("end", goal + "\n", ("card", "b"))
-        t.insert("end", " " + code + " \n", "code")
-        t.insert("end", why + "\n", "card")
+    def review_item(self, goal: str, code: str, why: str):
+        box = ctk.CTkFrame(
+            self._scroll,
+            fg_color=theme.CARD,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.LINE_SOFT,
+        )
+        box.pack(fill="x", padx=2, pady=4)
+        ctk.CTkLabel(
+            box,
+            text=goal,
+            text_color=theme.ACCENT,
+            font=theme.FONT_B,
+            anchor="w",
+            justify="left",
+            wraplength=self._wrap - 28,
+        ).pack(fill="x", padx=12, pady=(8, 4))
+        code_pill = ctk.CTkFrame(box, fg_color=theme.TERM_BG, corner_radius=8)
+        code_pill.pack(fill="x", padx=12, pady=(0, 4))
+        ctk.CTkLabel(
+            code_pill,
+            text=code,
+            text_color=theme.OK,
+            font=theme.MONO,
+            anchor="w",
+            justify="left",
+            wraplength=self._wrap - 48,
+        ).pack(fill="x", padx=10, pady=6)
+        ctk.CTkLabel(
+            box,
+            text=why,
+            text_color=theme.TEXT,
+            font=theme.FONT,
+            anchor="w",
+            justify="left",
+            wraplength=self._wrap - 28,
+        ).pack(fill="x", padx=12, pady=(0, 8))
 
-    def add_button(self, text, command, ghost=False, danger=False):
-        style = "Danger.TButton" if danger else "Ghost.TButton" if ghost else "TButton"
-        b = ttk.Button(self._buttons, text=text, style=style, command=command)
-        b.pack(side="right", padx=4)
+    def add_button(self, text: str, command, ghost: bool = False, danger: bool = False):
+        variant = "danger" if danger else "ghost" if ghost else "primary"
+        b = theme.SmoothButton(
+            self._buttons,
+            text=text,
+            command=command,
+            variant=variant,
+            height=36,
+            corner_radius=10,
+        )
+        b.pack(side="right", padx=6, pady=8)
         return b
 
     def lock(self):
-        self._text.configure(state="disabled")
+        pass
 
     def unlock(self):
-        self._text.configure(state="normal")
+        pass
 
     def reset(self):
         for w in self._buttons.winfo_children():
             w.destroy()
-        self.unlock()
-        self._text.delete("1.0", "end")
+        for w in self._scroll.winfo_children():
+            w.destroy()
+        try:
+            self._scroll._parent_canvas.yview_moveto(0)
+        except (AttributeError, tk.TclError):
+            pass
 
-    def option_button(self, text, command, sub="", enabled=True):
-        label = text + (f"\n{sub}" if sub else "")
-        b = tk.Button(self._text, text=label, command=command, anchor="w", justify="left", bg=theme.CARD,
-                      fg=theme.TEXT, activebackground=theme.LINE, activeforeground=theme.TEXT, relief="flat",
-                      font=theme.FONT, padx=10, pady=6, wraplength=self._width - 110,
-                      state="normal" if enabled else "disabled", disabledforeground=theme.MUTED)
-        self._text.window_create("end", window=b)
-        self._text.insert("end", "\n")
+    def option_button(self, text: str, command, sub: str = "", enabled: bool = True):
+        chars = max(42, (self._wrap - 36) // 7)
+        wrapped_main = textwrap.fill(text, width=chars)
+        label = wrapped_main + (f"\n{textwrap.fill(sub, width=chars)}" if sub else "")
+        b = theme.SmoothButton(
+            self._scroll,
+            text=label,
+            command=command,
+            variant="option",
+            anchor="w",
+            height=44,
+            corner_radius=10,
+            border_spacing=8,
+            state="normal" if enabled else "disabled",
+        )
+        b.pack(fill="x", padx=2, pady=3)
         return b
 
     def close(self):
@@ -124,4 +288,4 @@ class ModalDialog(tk.Toplevel):
             self.grab_release()
         except tk.TclError:
             pass
-        self.destroy()
+        theme.destroy_clean(self, super().destroy)

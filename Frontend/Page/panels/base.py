@@ -1,22 +1,34 @@
-"""Kelas dasar semua panel: Panel (frame bertema) dengan kontrak refresh()."""
+"""Kelas dasar semua panel: Panel (frame kartu CustomTkinter) dengan kontrak refresh()."""
 from __future__ import annotations
 
-import tkinter as tk
-from tkinter import ttk
+import customtkinter as ctk
 
 from Frontend.Layout import theme
 
 
-class Panel(ttk.Frame):
-    """Frame kartu dengan judul. Turunan mengisi `self.body` dan meng-override refresh()."""
+class Panel(ctk.CTkFrame):
+    """Frame kartu membulat dengan judul. Turunan mengisi `self.body` dan meng-override refresh()."""
 
     def __init__(self, parent, session, title: str = "", **kw):
-        super().__init__(parent, style="Card.TFrame", padding=10, **kw)
+        super().__init__(
+            parent,
+            fg_color=theme.PANEL,
+            corner_radius=theme.CARD_RADIUS,
+            border_width=1,
+            border_color=theme.LINE,
+            **kw,
+        )
         self._session = session
         if title:
-            ttk.Label(self, text=title.upper(), style="Head.TLabel").pack(anchor="w", pady=(0, 6))
-        self.body = ttk.Frame(self, style="Card.TFrame")
-        self.body.pack(fill="both", expand=True)
+            ctk.CTkLabel(
+                self,
+                text=title.upper(),
+                text_color=theme.ACCENT,
+                font=theme.FONT_B,
+                anchor="w",
+            ).pack(anchor="w", padx=12, pady=(10, 6))
+        self.body = ctk.CTkFrame(self, fg_color="transparent")
+        self.body.pack(fill="both", expand=True, padx=12, pady=(0, 10))
 
     @property
     def session(self):

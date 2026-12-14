@@ -1,226 +1,152 @@
 [
  [
-  {
-   "question": "Apa ciri paling khas port scanning?",
-   "options": [
-    "Satu IP menyentuh banyak port berbeda dalam waktu singkat",
-    "Satu pengguna mengunduh file besar",
-    "Server kehabisan listrik"
-   ],
-   "answer": 0,
-   "explanation": "Scan memetakan port yang terbuka, jadi polanya melebar ke banyak port, bukan satu layanan."
-  },
-  {
-   "question": "Port 3306 terbuka ke publik. Apa risikonya?",
-   "options": [
-    "Database bisa dicoba diakses langsung dari internet",
-    "Website menjadi lebih cepat",
-    "Tidak ada risiko"
-   ],
-   "answer": 0,
-   "explanation": "Layanan internal yang terpapar ke publik memperluas permukaan serangan."
-  },
-  {
-   "question": "Tool apa yang umum dipakai untuk melihat port yang sedang listening?",
-   "options": [
-    "ss atau netstat",
-    "Paint",
-    "Kalkulator"
-   ],
-   "answer": 0,
-   "explanation": "ss dan netstat menampilkan soket dan port yang sedang listening."
-  }
+  {"question": "Apa ciri paling khas port scanning?", "options": ["Satu IP menyentuh banyak port berbeda dalam waktu singkat", "Satu pengguna mengunduh file besar", "Server kehabisan listrik"], "answer": 0, "explanation": "Scan memetakan port yang terbuka, jadi polanya melebar ke banyak port, bukan satu layanan."},
+  {"question": "Port 3306 terbuka ke publik. Apa risikonya?", "options": ["Database bisa dicoba diakses langsung dari internet", "Website menjadi lebih cepat", "Tidak ada risiko"], "answer": 0, "explanation": "Layanan internal yang terpapar ke publik memperluas permukaan serangan."},
+  {"question": "Tool apa yang umum dipakai untuk melihat port yang sedang listening?", "options": ["ss atau netstat", "Paint", "Kalkulator"], "answer": 0, "explanation": "ss dan netstat menampilkan soket dan port yang sedang listening."}
  ],
  [
-  {
-   "question": "Praktik firewall mana yang mengurangi permukaan serangan?",
-   "options": [
-    "Membuka semua port agar mudah diakses",
-    "Menutup port yang tidak dipakai (default-deny)",
-    "Mematikan semua log"
-   ],
-   "answer": 1,
-   "explanation": "Port yang tertutup tidak bisa dicoba masuk. Default-deny hanya mengizinkan yang memang dibutuhkan."
-  },
-  {
-   "question": "Apa arti prinsip least privilege pada firewall?",
-   "options": [
-    "Izinkan hanya akses minimum yang dibutuhkan",
-    "Izinkan semua akses agar praktis",
-    "Blokir semua tanpa kecuali, termasuk admin"
-   ],
-   "answer": 0,
-   "explanation": "Akses dibuka seperlunya agar dampak penyalahgunaan kecil."
-  },
-  {
-   "question": "Mengapa database sebaiknya tidak diakses langsung dari internet?",
-   "options": [
-    "Karena itu data sensitif dan target utama penyerang",
-    "Karena database tidak butuh jaringan",
-    "Karena database selalu aman"
-   ],
-   "answer": 0,
-   "explanation": "Data sensitif sebaiknya hanya dijangkau dari jaringan internal atau lewat aplikasi."
-  }
+  {"question": "Mengapa perintah lsof -i berguna saat audit jaringan?", "options": ["Menampilkan proses atau program yang membuka tiap port", "Menghapus cache browser", "Mengubah password root"], "answer": 0, "explanation": "lsof -i memetakan port terbuka ke PID dan nama proses pemiliknya."},
+  {"question": "Apa tujuan utama banner grabbing oleh penyerang?", "options": ["Mengetahui jenis dan versi perangkat lunak di balik port terbuka", "Mempercepat koneksi internet", "Menambah kapasitas RAM"], "answer": 0, "explanation": "Versi perangkat lunak membantu penyerang mencari kerentanan spesifik (CVE)."},
+  {"question": "Port TCP 22 umumnya digunakan oleh layanan apa?", "options": ["SSH (Secure Shell)", "HTTP tanpa enkripsi", "DNS"], "answer": 0, "explanation": "Port 22 adalah port standar untuk akses jarak jauh terenkripsi SSH."}
  ],
  [
-  {
-   "question": "Kontrol apa yang paling membantu menghambat brute force login?",
-   "options": [
-    "Rate limiting atau lockout, plus MFA",
-    "Memperbesar font halaman login",
-    "Membagikan kata sandi ke seluruh tim"
-   ],
-   "answer": 0,
-   "explanation": "Membatasi percobaan dan menambah faktor kedua membuat tebakan massal tidak efektif."
-  },
-  {
-   "question": "Mana kata sandi yang lebih kuat?",
-   "options": [
-    "Kalimat panjang unik dengan kombinasi karakter",
-    "123456",
-    "Nama sendiri"
-   ],
-   "answer": 0,
-   "explanation": "Panjang dan keunikan membuat tebakan massal jauh lebih sulit."
-  },
-  {
-   "question": "Apa fungsi autentikasi dua faktor (MFA)?",
-   "options": [
-    "Meminta bukti kedua selain kata sandi",
-    "Menyimpan kata sandi di kertas",
-    "Menghapus akun lama"
-   ],
-   "answer": 0,
-   "explanation": "Walau kata sandi tertebak, penyerang masih butuh faktor kedua."
-  }
+  {"question": "Apa fungsi opsi -n pada ss -tuln atau netstat -tuln?", "options": ["Menampilkan alamat IP dan port secara numerik tanpa resolusi DNS", "Menonaktifkan semua antarmuka jaringan", "Memblokir seluruh koneksi keluar"], "answer": 0, "explanation": "Opsi -n mempercepat output dan menampilkan angka IP/port apa adanya."},
+  {"question": "Layanan panel admin di port 8080 sebaiknya diakses dari mana?", "options": ["Hanya jaringan internal atau VPN yang terpercaya", "Semua alamat IP di internet", "Publik tanpa kata sandi"], "answer": 0, "explanation": "Antarmuka manajemen tidak boleh diekspos ke internet publik."},
+  {"question": "Apa istilah untuk total titik masuk yang bisa dicoba diserang pada sistem?", "options": ["Attack surface (permukaan serangan)", "Throughput", "Bandwidth"], "answer": 0, "explanation": "Semakin sedikit port dan layanan terbuka, semakin kecil permukaan serangannya."}
  ],
  [
-  {
-   "question": "Bagaimana membedakan DDoS dari lonjakan trafik Festival?",
-   "options": [
-    "Dari warna alert saja",
-    "Lihat polanya: request identik dan hanya sedikit yang menyelesaikan transaksi",
-    "Semua lonjakan pasti serangan"
-   ],
-   "answer": 1,
-   "explanation": "Pengguna sah beragam dan menyelesaikan transaksi. Banjir request palsu cenderung seragam dan tidak menyelesaikan apa pun."
-  },
-  {
-   "question": "Apa tujuan utama rate limiting?",
-   "options": [
-    "Membatasi jumlah request per waktu agar layanan tidak kewalahan",
-    "Mempercepat internet",
-    "Menyembunyikan IP server"
-   ],
-   "answer": 0,
-   "explanation": "Pembatasan laju menjaga kapasitas untuk pengguna sah."
-  },
-  {
-   "question": "Apa ciri lonjakan trafik sah dibanding serangan?",
-   "options": [
-    "Pola beragam dan banyak transaksi selesai",
-    "Request identik tanpa transaksi",
-    "Semua berasal dari satu IP"
-   ],
-   "answer": 0,
-   "explanation": "Pengguna nyata berperilaku beragam dan menyelesaikan tujuan mereka."
-  }
+  {"question": "Praktik firewall mana yang mengurangi permukaan serangan?", "options": ["Membuka semua port agar mudah diakses", "Menutup port yang tidak dipakai (default-deny)", "Mematikan semua log"], "answer": 1, "explanation": "Port yang tertutup tidak bisa dicoba masuk. Default-deny hanya mengizinkan yang memang dibutuhkan."},
+  {"question": "Apa arti prinsip least privilege pada firewall?", "options": ["Izinkan hanya akses minimum yang dibutuhkan", "Izinkan semua akses agar praktis", "Blokir semua tanpa kecuali, termasuk admin"], "answer": 0, "explanation": "Akses dibuka seperlunya agar dampak penyalahgunaan kecil."},
+  {"question": "Mengapa database sebaiknya tidak diakses langsung dari internet?", "options": ["Karena berisi data sensitif dan menjadi target utama penyerang", "Karena database tidak butuh jaringan", "Karena database selalu aman"], "answer": 0, "explanation": "Data sensitif sebaiknya hanya dijangkau dari jaringan internal atau lewat aplikasi."}
  ],
  [
-  {
-   "question": "Mengapa memblokir otomatis tanpa verifikasi berisiko?",
-   "options": [
-    "Bisa memblokir pengguna sah (false positive)",
-    "Membuat internet lebih lambat selalu",
-    "Tidak ada risiko sama sekali"
-   ],
-   "answer": 0,
-   "explanation": "Deteksi tidak sempurna. Blokir otomatis yang salah memutus layanan warga dan merusak kepercayaan."
-  },
-  {
-   "question": "Apa itu false positive pada deteksi?",
-   "options": [
-    "Trafik sah yang dianggap serangan",
-    "Serangan yang tidak terdeteksi",
-    "Alert yang sangat cepat"
-   ],
-   "answer": 0,
-   "explanation": "False positive bisa membuat pengguna sah ikut terblokir."
-  },
-  {
-   "question": "Apa fungsi utama fail2ban?",
-   "options": [
-    "Memblokir IP yang berulang kali gagal login berdasarkan log",
-    "Mempercepat download",
-    "Mencadangkan database"
-   ],
-   "answer": 0,
-   "explanation": "fail2ban membaca log lalu memasang blokir sementara pada IP mencurigakan."
-  }
+  {"question": "Mengapa aturan firewall sementara yang sudah selesai dipakai harus dihapus?", "options": ["Agar tidak menjadi celah permanen yang terlupakan", "Agar warna terminal berubah", "Agar disk tidak penuh oleh aturan"], "answer": 0, "explanation": "Aturan usang (stale rules) sering menjadi pintu masuk yang tidak terpantau."},
+  {"question": "Apa perbedaan target DROP dan REJECT pada iptables?", "options": ["DROP membuang paket diam-diam; REJECT mengirim balasan penolakan", "DROP mengizinkan paket; REJECT mencatat log", "Keduanya identik sepenuhnya"], "answer": 0, "explanation": "DROP membuat pemindai tidak tahu apakah host aktif atau port tersaring."},
+  {"question": "Bagaimana cara membatasi akses database hanya ke subnet kantor 192.168.1.0/24 di UFW?", "options": ["ufw allow from 192.168.1.0/24 to any port 3306", "ufw allow 3306", "ufw disable"], "answer": 0, "explanation": "Menentukan sumber subnet memastikan IP dari luar subnet tidak diizinkan."}
  ],
  [
-  {
-   "question": "Mengapa alert kecil perlu dikorelasikan dengan alert lain?",
-   "options": [
-    "Karena alert kecil selalu palsu",
-    "Bisa jadi bagian dari rangkaian serangan bertahap",
-    "Supaya log menjadi lebih pendek"
-   ],
-   "answer": 1,
-   "explanation": "Scan kecil hari ini bisa menjadi pembuka brute force besok. Pola baru terlihat saat alert dihubungkan."
-  },
-  {
-   "question": "Mengapa log dari banyak sistem dikumpulkan di satu tempat?",
-   "options": [
-    "Agar jejak serangan di banyak sistem bisa dikorelasikan",
-    "Agar disk cepat penuh",
-    "Agar tidak ada yang membacanya"
-   ],
-   "answer": 0,
-   "explanation": "Korelasi lintas log mengungkap rangkaian yang tidak terlihat dari satu sumber."
-  },
-  {
-   "question": "Urutan umum serangan bertahap?",
-   "options": [
-    "Pengintaian, akses, lalu dampak",
-    "Dampak, akses, lalu pengintaian",
-    "Hanya satu langkah"
-   ],
-   "answer": 0,
-   "explanation": "Penyerang biasanya memetakan target dulu, menembus akses, lalu merusak atau mencuri."
-  }
+  {"question": "Mengapa segmentasi jaringan (memisahkan zona publik dan zona database) penting?", "options": ["Membatasi pergerakan lateral jika satu server publik disusupi", "Membuat kabel LAN lebih pendek", "Menghilangkan kebutuhan enkripsi"], "answer": 0, "explanation": "Segmentasi mencegah penyerang di zona DMZ langsung menyentuh server inti."},
+  {"question": "Urutan evaluasi aturan pada rantai INPUT iptables dilakukan bagaimana?", "options": ["Dari atas ke bawah hingga menemukan aturan yang cocok pertama kali", "Secara acak", "Dari aturan terbawah ke atas"], "answer": 0, "explanation": "Karena dievaluasi berurutan, aturan spesifik harus diletakkan sebelum aturan umum."},
+  {"question": "Apa yang terjadi jika kebijakan default INPUT adalah ACCEPT tanpa aturan DROP?", "options": ["Semua trafik masuk yang tidak ditolak eksplisit akan diizinkan", "Semua port otomatis tertutup", "Server tidak bisa menyala"], "answer": 0, "explanation": "Default ACCEPT berisiko tinggi bila ada layanan baru yang lupa dilindungi."}
  ],
  [
-  {
-   "question": "Apa arti defense in depth?",
-   "options": [
-    "Mengandalkan satu firewall paling mahal",
-    "Menggabungkan beberapa lapis kontrol: pencegahan, deteksi, dan respons",
-    "Menonaktifkan semua layanan"
-   ],
-   "answer": 1,
-   "explanation": "Jika satu lapis gagal, lapis lain masih menahan. Itu sebabnya satu kontrol saja tidak cukup."
-  },
-  {
-   "question": "Kapan aturan firewall sebaiknya ditinjau?",
-   "options": [
-    "Secara berkala dan setelah perubahan besar",
-    "Tidak pernah",
-    "Hanya saat kota padam"
-   ],
-   "answer": 0,
-   "explanation": "Aturan usang bisa menjadi celah, jadi audit rutin itu penting."
-  },
-  {
-   "question": "Apa manfaat rencana respons insiden?",
-   "options": [
-    "Tim tahu langkah yang harus dilakukan saat serangan terjadi",
-    "Menghapus kebutuhan firewall",
-    "Membuat serangan berhenti sendiri"
-   ],
-   "answer": 0,
-   "explanation": "Respons yang terencana mempercepat penanganan dan mengurangi kerusakan."
-  }
+  {"question": "Kontrol apa yang paling membantu menghambat brute force login?", "options": ["Rate limiting atau lockout, plus MFA", "Memperbesar font halaman login", "Membagikan kata sandi ke seluruh tim"], "answer": 0, "explanation": "Membatasi percobaan dan menambah faktor kedua membuat tebakan massal tidak efektif."},
+  {"question": "Mana kata sandi yang lebih kuat?", "options": ["Kalimat panjang unik dengan kombinasi karakter", "123456", "Nama sendiri"], "answer": 0, "explanation": "Panjang dan keunikan membuat tebakan massal jauh lebih sulit."},
+  {"question": "Apa fungsi autentikasi dua faktor (MFA)?", "options": ["Meminta bukti kedua selain kata sandi", "Menyimpan kata sandi di kertas", "Menghapus akun lama"], "answer": 0, "explanation": "Walau kata sandi tertebak, penyerang masih butuh faktor kedua."}
+ ],
+ [
+  {"question": "Apa yang dimaksud dengan credential stuffing?", "options": ["Memakai ulang pasangan username/password yang bocor dari situs lain", "Mengenkripsi database dengan AES", "Membuat cadangan kata sandi"], "answer": 0, "explanation": "Kebiasaan memakai kata sandi yang sama di banyak layanan membuat credential stuffing berhasil."},
+  {"question": "Di sistem Linux berbasis Debian/Ubuntu, file log mana yang mencatat percobaan login SSH?", "options": ["/var/log/auth.log", "/var/log/apt/history.log", "/etc/fstab"], "answer": 0, "explanation": "auth.log merekam peristiwa autentikasi termasuk login SSH berhasil dan gagal."},
+  {"question": "Apa perbedaan serangan dictionary attack dan brute force murni?", "options": ["Dictionary memakai daftar kata/sandi umum; brute force mencoba seluruh kombinasi karakter", "Dictionary hanya menyerang DNS", "Tidak ada perbedaan sama sekali"], "answer": 0, "explanation": "Dictionary attack jauh lebih cepat karena memprioritaskan kata sandi populer."}
+ ],
+ [
+  {"question": "Mengapa PermitRootLogin no pada konfigurasi SSH sangat disarankan?", "options": ["Mencegah penyerang langsung menebak sandi akun root yang namanya sudah pasti", "Mematikan koneksi internet server", "Menghapus akun admin biasa"], "answer": 0, "explanation": "Akun root selalu ada di Linux, sehingga menjadi target utama tebakan login."},
+  {"question": "Metode autentikasi SSH mana yang jauh lebih tahan terhadap brute force?", "options": ["SSH key pair (kunci kriptografi publik-privat)", "Kata sandi 4 digit", "Login tanpa sandi"], "answer": 0, "explanation": "SSH key memiliki entropi sangat tinggi sehingga tidak praktis ditebak."},
+  {"question": "Perintah Linux apa yang menampilkan daftar percobaan login yang gagal dari /var/log/btmp?", "options": ["lastb", "ls -la", "df -h"], "answer": 0, "explanation": "lastb membaca /var/log/btmp untuk merangkum riwayat login gagal."}
+ ],
+ [
+  {"question": "Apa peran utama IDS (Intrusion Detection System)?", "options": ["Mendeteksi dan memberi peringatan atas aktivitas mencurigakan di jaringan/host", "Menambah kecepatan prosesor", "Menggantikan kabel optik"], "answer": 0, "explanation": "IDS memantau trafik atau log untuk mengenali tanda serangan secara dini."},
+  {"question": "Apa beda mendasar antara IDS dan IPS?", "options": ["IDS hanya mendeteksi dan melapor; IPS dapat langsung memblokir trafik berbahaya", "IDS untuk Windows saja", "IPS hanya menyimpan log"], "answer": 0, "explanation": "Prevention system (IPS) berada inline dan dapat langsung menjatuhkan paket."},
+  {"question": "Mengapa menaikkan level IDS membantu tim SOC?", "options": ["Alert muncul lebih cepat dan serangan lebih jarang lolos tanpa terdeteksi", "Menghilangkan kebutuhan firewall", "Mengurangi ukuran layar"], "answer": 0, "explanation": "Deteksi dini memperkecil jendela waktu kerusakan serangan."}
+ ],
+ [
+  {"question": "Mengapa verifikasi bukti sebelum memblokir IP penting bagi layanan publik?", "options": ["Mencegah salah blokir terhadap trafik warga yang sah", "Membuat serangan berjalan lebih lama sengaja", "Menghabiskan saldo credits"], "answer": 0, "explanation": "Salah blokir (false positive) merusak kepercayaan publik dan memutus layanan asli."},
+  {"question": "Dalam log auth.log, baris 'Failed password for invalid user' berarti apa?", "options": ["Ada percobaan login memakai username yang bahkan tidak ada di sistem", "Password berhasil diganti admin", "Server baru saja restart"], "answer": 0, "explanation": "Ini sering terjadi saat bot mencoba daftar username umum secara otomatis."},
+  {"question": "Tool systemd modern apa yang dipakai untuk memeriksa log layanan secara terpusat di Linux?", "options": ["journalctl", "mkfs", "fdisk"], "answer": 0, "explanation": "journalctl menampilkan log terstruktur dari systemd dan unit layanan."}
+ ],
+ [
+  {"question": "Apa fungsi utama fail2ban pada server Linux?", "options": ["Memantau log dan otomatis memblokir IP yang berulang kali gagal login", "Mengompres file gambar", "Memperbarui kernel otomatis"], "answer": 0, "explanation": "fail2ban menggabungkan pembacaan log dengan aturan firewall dinamis."},
+  {"question": "Mengapa log dari firewall, SSH, dan web server sebaiknya disatukan ke SIEM/log terpusat?", "options": ["Memudahkan korelasi jejak satu penyerang lintas layanan", "Agar log mudah terhapus bersamaan", "Agar server tidak perlu firewall"], "answer": 0, "explanation": "Serangan multi-arah baru terlihat utuh saat log lintas sistem digabungkan."},
+  {"question": "Apa itu false negative dalam deteksi keamanan?", "options": ["Serangan nyata yang gagal terdeteksi oleh sistem", "Trafik warga yang salah diblokir", "Alert yang muncul dua kali"], "answer": 0, "explanation": "False negative berbahaya karena serangan berlangsung tanpa peringatan."}
+ ],
+ [
+  {"question": "Bagaimana membedakan DDoS dari lonjakan trafik Festival?", "options": ["Dari warna alert saja", "Lihat polanya: request identik dan hanya sedikit yang menyelesaikan transaksi", "Semua lonjakan pasti serangan"], "answer": 1, "explanation": "Pengguna sah beragam dan menyelesaikan transaksi. Banjir request palsu cenderung seragam dan tidak menyelesaikan apa pun."},
+  {"question": "Apa tujuan utama rate limiting?", "options": ["Membatasi jumlah request per waktu agar layanan tidak kewalahan", "Mempercepat internet", "Menyembunyikan IP server"], "answer": 0, "explanation": "Pembatasan laju menjaga kapasitas untuk pengguna sah."},
+  {"question": "Apa ciri lonjakan trafik sah dibanding serangan?", "options": ["Pola beragam dan banyak transaksi selesai", "Request identik tanpa transaksi", "Semua berasal dari satu IP"], "answer": 0, "explanation": "Pengguna nyata berperilaku beragam dan menyelesaikan tujuan mereka."}
+ ],
+ [
+  {"question": "Pada serangan DDoS, pilar keamanan CIA Triad mana yang paling langsung diserang?", "options": ["Availability (Ketersediaan)", "Confidentiality (Kerahasiaan) saja", "Kompatibilitas printer"], "answer": 0, "explanation": "DDoS bertujuan membuat layanan tidak dapat diakses oleh pengguna yang sah."},
+  {"question": "Apa mekanisme SYN flood dalam serangan DoS/DDoS?", "options": ["Mengirim banyak paket SYN tanpa menyelesaikan jabat tangan 3-arah TCP", "Menghapus semua tabel SQL", "Mengganti DNS rumah warga"], "answer": 0, "explanation": "Antrean koneksi setengah terbuka (SYN_RECV) memenuhi memori/tabel koneksi server."},
+  {"question": "Apa fungsi SYN cookies pada kernel Linux?", "options": ["Melindungi server dari SYN flood tanpa kehabisan slot antrean koneksi", "Menyimpan sesi login pengguna di browser", "Mempercepat rendering CSS"], "answer": 0, "explanation": "SYN cookies menunda alokasi state hingga jabat tangan TCP benar-benar selesai."}
+ ],
+ [
+  {"question": "Apa manfaat modul connlimit pada iptables?", "options": ["Membatasi jumlah koneksi bersamaan dari satu alamat IP", "Menambah kapasitas hard disk", "Mengubah port SSH ke 80"], "answer": 0, "explanation": "Satu IP tidak dapat memborong seluruh slot koneksi web server."},
+  {"question": "Mengapa menyaring DDoS di tepi jaringan (edge/CDN/WAF) lebih efektif daripada di server aplikasi?", "options": ["Trafik sampah dibuang sebelum menghabiskan CPU dan RAM aplikasi", "Karena server aplikasi tidak punya IP", "Karena WAF mematikan firewall"], "answer": 0, "explanation": "Menahan banjir di lapisan terluar melindungi sumber daya backend."},
+  {"question": "Apa risiko menetapkan ambang rate limit terlalu rendah saat acara besar kota?", "options": ["Pengguna sah di belakang NAT publik (misalnya Wi-Fi alun-alun) ikut terblokir", "Serangan DDoS menjadi lebih cepat", "Sertifikat SSL kedaluwarsa"], "answer": 0, "explanation": "Banyak warga bisa berbagi satu IP publik NAT sehingga butuh ambang batas yang realistis."}
+ ],
+ [
+  {"question": "Mengapa memblokir otomatis tanpa verifikasi berisiko?", "options": ["Bisa memblokir pengguna sah (false positive)", "Membuat internet lebih lambat selalu", "Tidak ada risiko sama sekali"], "answer": 0, "explanation": "Deteksi tidak sempurna. Blokir otomatis yang salah memutus layanan warga dan merusak kepercayaan."},
+  {"question": "Apa itu false positive pada deteksi?", "options": ["Trafik sah yang dianggap serangan", "Serangan yang tidak terdeteksi", "Alert yang sangat cepat"], "answer": 0, "explanation": "False positive bisa membuat pengguna sah ikut terblokir."},
+  {"question": "Dalam access log Nginx, bagian mana yang menunjukkan halaman yang diminta klien?", "options": ["Metode HTTP dan path URI seperti GET /portal", "Ukuran RAM server", "Nomor seri CPU"], "answer": 0, "explanation": "Request identik berulang ke satu endpoint berat adalah pola khas HTTP flood."}
+ ],
+ [
+  {"question": "Tool baris perintah Linux apa yang digunakan untuk menangkap dan memeriksa paket jaringan langsung?", "options": ["tcpdump", "nano", "mkdir"], "answer": 0, "explanation": "tcpdump memfilter dan menampilkan header/isi paket jaringan secara real-time."},
+  {"question": "Mengapa perintah awk atau uniq -c sering dipakai bersama access.log?", "options": ["Menghitung IP mana yang mengirim request terbanyak dengan cepat", "Mengompilasi program C", "Memformat partisi disk"], "answer": 0, "explanation": "Agregasi cepat membantu menemukan sumber banjir di antara ribuan baris log."},
+  {"question": "Status TCP SYN_RECV dalam jumlah ribuan pada ss/netstat menandakan apa?", "options": ["Indikasi kuat serangan SYN flood yang belum menyelesaikan handshake", "Layanan email berjalan normal", "Disk hampir penuh"], "answer": 0, "explanation": "Banyak koneksi menggantung di SYN_RECV menunjukkan paket ACK akhir tidak dikirim pelaku."}
+ ],
+ [
+  {"question": "Jika warga sah terblokir oleh jail fail2ban, tindakan pemulihan yang tepat adalah?", "options": ["Verifikasi status jail lalu unban IP warga tersebut", "Mematikan server selamanya", "Menghapus seluruh user database"], "answer": 0, "explanation": "Unban cepat dan penyesuaian aturan mencegah terulangnya salah blokir."},
+  {"question": "Apa fungsi daftar allowlist/whitelist IP layanan internal pada sistem deteksi?", "options": ["Mencegah sensor salah memblokir node atau gateway terpercaya", "Membuat semua port terbuka ke publik", "Menonaktifkan logging"], "answer": 0, "explanation": "Whitelist terverifikasi menjaga layanan antar-sistem tetap berjalan saat trafik padat."},
+  {"question": "Mengapa memantau kode status HTTP (seperti 200, 401, 429, 503) penting saat forensik?", "options": ["Membantu melihat apakah serangan berhasil dibatasi (429) atau membuat layanan tumbang (503)", "Menentukan warna tombol UI", "Mengatur zona waktu server"], "answer": 0, "explanation": "Lonjakan 401 menandakan tebakan login, 429 menandakan rate limit bekerja, 503 menandakan beban penuh."}
+ ],
+ [
+  {"question": "Mengapa alert kecil perlu dikorelasikan dengan alert lain?", "options": ["Karena alert kecil selalu palsu", "Bisa jadi bagian dari rangkaian serangan bertahap", "Supaya log menjadi lebih pendek"], "answer": 1, "explanation": "Scan kecil hari ini bisa menjadi pembuka brute force besok. Pola baru terlihat saat alert dihubungkan."},
+  {"question": "Mengapa log dari banyak sistem dikumpulkan di satu tempat?", "options": ["Agar jejak serangan di banyak sistem bisa dikorelasikan", "Agar disk cepat penuh", "Agar tidak ada yang membacanya"], "answer": 0, "explanation": "Korelasi lintas log mengungkap rangkaian yang tidak terlihat dari satu sumber."},
+  {"question": "Urutan umum serangan bertahap (Kill Chain)?", "options": ["Pengintaian, akses, lalu dampak", "Dampak, akses, lalu pengintaian", "Hanya satu langkah"], "answer": 0, "explanation": "Penyerang biasanya memetakan target dulu, menembus akses, lalu merusak atau mencuri."}
+ ],
+ [
+  {"question": "Mengapa penyerang sering melancarkan DDoS bersamaan dengan upaya pembobolan login?", "options": ["Sebagai pengalih perhatian (distraction) agar tim SOC sibuk mengurus banjir trafik", "Untuk memberi tahu admin bahwa mereka datang", "Untuk mendinginkan server"], "answer": 0, "explanation": "Kebisingan alert DDoS sering menutupi jejak akses ilegal di node sensitif."},
+  {"question": "Jika satu IP terdeteksi di syslog melakukan scan dan di auth.log melakukan brute force, apa artinya?", "options": ["Aktor yang sama sedang mengeksekusi tahapan serangan beruntun", "IP tersebut pasti milik pengunjung Festival", "Log mengalami kerusakan waktu"], "answer": 0, "explanation": "Korelasi IP lintas log mengonfirmasi eskalasi serangan."},
+  {"question": "Memutus Kill Chain paling efektif dilakukan pada tahap mana?", "options": ["Sedini mungkin (tahap recon/akses awal) sebelum mencapai dampak", "Setelah seluruh database dicuri", "Setelah listrik kota padam"], "answer": 0, "explanation": "Semakin awal rantai diputus, semakin kecil kerugian operasional."}
+ ],
+ [
+  {"question": "Apa tujuan utama mencari indikator kompromi (IoC) seperti IP atau hash file di seluruh log?", "options": ["Mengetahui apakah penyerang sudah menyentuh sistem lain", "Menambah beban kerja tanpa hasil", "Menghapus jejak audit"], "answer": 0, "explanation": "Pencarian IoC memastikan tidak ada node lain yang luput dari pemeriksaan."},
+  {"question": "Opsi -c pada perintah grep berfungsi untuk apa?", "options": ["Menghitung jumlah baris yang cocok dengan pola pencarian", "Menghapus file log", "Menyalin file ke server lain"], "answer": 0, "explanation": "grep -c memberi hitungan cepat frekuensi serangan atau kegagalan per IP."},
+  {"question": "Apa langkah pertama setelah menemukan bukti brute force berhasil masuk dari IP asing?", "options": ["Blokir IP pelaku, isolasi sesi aktif, dan segera ganti/cabut kredensial terdampak", "Diamkan sampai esok hari", "Matikan seluruh pencatatan log"], "answer": 0, "explanation": "Penanganan segera menghentikan akses persisten penyerang."}
+ ],
+ [
+  {"question": "Dalam siklus Incident Response, apa tujuan fase Containment (Penahanan)?", "options": ["Membatasi ruang lingkup insiden agar tidak menyebar ke node lain", "Menulis siaran pers sebelum mengecek server", "Mematikan backup"], "answer": 0, "explanation": "Containment menahan kerusakan sembari mempertahankan bukti untuk investigasi."},
+  {"question": "Perintah Linux apa yang dipakai untuk melihat daftar proses yang sedang berjalan?", "options": ["ps aux", "chmod 777", "uptime"], "answer": 0, "explanation": "ps aux menampilkan PID, pemilik, penggunaan CPU/memori, dan perintah proses aktif."},
+  {"question": "Mengapa saat containment kita disarankan mengisolasi jaringan ketimbang langsung menghapus mesin?", "options": ["Agar bukti forensik di memori dan disk tidak hilang", "Karena menghapus mesin menambah kapasitas", "Agar penyerang tetap bisa masuk"], "answer": 0, "explanation": "Menghancurkan sistem langsung menghapus jejak untuk analisis akar masalah."}
+ ],
+ [
+  {"question": "Mengapa cron job dan layanan systemd perlu diperiksa setelah dugaan penyusupan?", "options": ["Penyerang sering menanam mekanisme persistensi agar tetap bisa masuk ulang", "Untuk mempercepat tampilan GUI", "Untuk membersihkan layar terminal"], "answer": 0, "explanation": "Persistensi lewat cron atau service memungkinkan backdoor aktif kembali setelah reboot."},
+  {"question": "Izin file 600 (-rw-------) pada berkas sensitif seperti kunci privat berarti apa?", "options": ["Hanya pemilik file yang dapat membaca dan menulisnya", "Semua pengguna di server boleh mengeditnya", "File tersebut bisa dieksekusi publik"], "answer": 0, "explanation": "Kunci privat dan kredensial tidak boleh terbaca oleh user lain (world-readable)."},
+  {"question": "Perintah systemctl status atau systemctl restart dipakai untuk apa?", "options": ["Memeriksa kondisi atau memulai ulang layanan sistem", "Memindai port internet", "Mengganti alamat IP router"], "answer": 0, "explanation": "systemctl mengelola daemons/layanan di Linux modern."}
+ ],
+ [
+  {"question": "Mengapa menjaga SLA uptime >= 70% tetap krusial selama pemulihan insiden?", "options": ["Agar layanan publik utama warga tetap berjalan sambil celah ditutup", "Karena SLA hanya hiasan laporan", "Agar attacker mendapat bonus"], "answer": 0, "explanation": "SOC harus menyeimbangkan keamanan dengan keberlangsungan layanan warga."},
+  {"question": "Apa guna cadangan (backup) yang teruji dan terpisah (offline/immutable) dalam pemulihan?", "options": ["Memungkinkan pemulihan bersih jika sistem utama rusak atau terkunci", "Mempercepat port scanning", "Menggantikan firewall"], "answer": 0, "explanation": "Backup yang terisolasi menjadi jaring pengaman terakhir saat terjadi kerusakan parah."},
+  {"question": "Mengapa dokumentasi pasca-insiden (post-mortem / lessons learned) penting?", "options": ["Mencegah insiden serupa terulang dengan memperbaiki prosedur dan kontrol", "Menyalahkan operator secara pribadi", "Menambah panjang log mentah"], "answer": 0, "explanation": "Setiap insiden harus berujung pada penguatan sistem, bukan sekadar pemulihan sesaat."}
+ ],
+ [
+  {"question": "Jika Firewall sangat kuat tetapi Rate Limiter dibiarkan lemah, apa yang dilakukan penyerang adaptif?", "options": ["Mengalihkan fokus serangan ke jenis yang memanfaatkan celah Rate Limiter (brute/DDoS)", "Menyerah dan pulang", "Hanya melakukan port scan terus-menerus"], "answer": 0, "explanation": "Lawan akan selalu menguji dan mengeksploitasi lapisan pertahanan yang paling lemah."},
+  {"question": "Mengapa keseimbangan level Firewall, Rate Limiter, dan IDS lebih efektif daripada memaksimalkan satu alat saja?", "options": ["Setiap alat menahan jenis ancaman berbeda sehingga tidak ada celah terbuka", "Karena biaya listrik sama", "Agar tampilan lebih penuh"], "answer": 0, "explanation": "Pertahanan berlapis bekerja saling melengkapi."},
+  {"question": "Apa tanda utama dari serangan yang sedang beradaptasi?", "options": ["Pergeseran jenis atau target serangan setelah jalur lama berhasil diredam", "Semua trafik berhenti total selamanya", "CPU turun menjadi 0%"], "answer": 0, "explanation": "Pantau tren alert karena komposisi serangan bisa berubah setiap hari."}
+ ],
+ [
+  {"question": "Kapan Auto-Block aman membantu SOC, dan kapan ia berbahaya?", "options": ["Membantu saat gelombang besar jika diimbangi whitelist/IDS; berbahaya saat banyak trafik warga menyerupai lonjakan", "Selalu aman 100% tanpa risiko", "Selalu dilarang dipakai"], "answer": 0, "explanation": "Otomasi mempercepat respons, tetapi tetap butuh pengawasan atas false positive."},
+  {"question": "Bagaimana mengurangi risiko salah blokir saat menggunakan otomasi pertahanan?", "options": ["Tingkatkan akurasi deteksi, gunakan whitelist layanan sah, dan pantau metrik trust", "Blokir semua subnet negara secara permanen", "Matikan log agar tidak terlihat"], "answer": 0, "explanation": "Akurasi sensor dan pengecualian yang tepat menjaga kualitas keputusan otomatis."},
+  {"question": "Parameter kernel Linux net.ipv4.tcp_syncookies = 1 diatur menggunakan tool apa?", "options": ["sysctl", "tar", "grep"], "answer": 0, "explanation": "sysctl digunakan untuk membaca dan mengubah parameter kernel saat runtime."}
+ ],
+ [
+  {"question": "Mengapa konfigurasi keamanan perlu diaudit ulang menjelang hari puncak acara besar?", "options": ["Memastikan tidak ada aturan uji coba terbuka, layanan liar, atau celah baru", "Untuk memperlambat server", "Agar log lama hilang"], "answer": 0, "explanation": "Perubahan mendadak selama operasional sering meninggalkan celah tak disengaja."},
+  {"question": "Jika dua node terdampak bersamaan, node mana yang diprioritaskan ditangani lebih dulu?", "options": ["Serangan dengan dampak tertinggi pada node paling kritis/krisis SLA", "Node yang namanya paling pendek", "Node yang sudah 100% sehat"], "answer": 0, "explanation": "Triase insiden mengutamakan penyelamatan aset paling kritis dan berdampak terbesar."},
+  {"question": "Apa nilai metrik Mean Time to Detect (MTTD) dan Mean Time to Respond (MTTR)?", "options": ["Mengukur seberapa cepat SOC mendeteksi dan menindak ancaman", "Mengukur harga kabel jaringan", "Mengukur jumlah pengguna baru"], "answer": 0, "explanation": "Semakin singkat MTTD dan MTTR, semakin kecil kerusakan yang sempat terjadi."}
+ ],
+ [
+  {"question": "Apa arti defense in depth?", "options": ["Mengandalkan satu firewall paling mahal", "Menggabungkan beberapa lapis kontrol: pencegahan, deteksi, dan respons", "Menonaktifkan semua layanan"], "answer": 1, "explanation": "Jika satu lapis gagal, lapis lain masih menahan. Itu sebabnya satu kontrol saja tidak cukup."},
+  {"question": "Kapan aturan firewall sebaiknya ditinjau?", "options": ["Secara berkala dan setelah perubahan besar", "Tidak pernah", "Hanya saat kota padam"], "answer": 0, "explanation": "Aturan usang bisa menjadi celah, jadi audit rutin itu penting."},
+  {"question": "Apa manfaat rencana respons insiden?", "options": ["Tim tahu langkah yang harus dilakukan saat serangan terjadi", "Menghapus kebutuhan firewall", "Membuat serangan berhenti sendiri"], "answer": 0, "explanation": "Respons yang terencana mempercepat penanganan dan mengurangi kerusakan."}
+ ],
+ [
+  {"question": "Saat scan, brute force, dan DDoS datang serentak, kombinasi alat mana yang bekerja bersama?", "options": ["Firewall menyaring port/IP, Rate Limiter meredam banjir & brute, IDS memberi peringatan dini", "Cukup mematikan monitor", "Hanya mengandalkan satu kata sandi"], "answer": 0, "explanation": "Seluruh komponen pertahanan memiliki peran spesifik yang saling menguatkan."},
+  {"question": "Mengapa kesehatan infrastruktur dan kepercayaan publik sama-sama masuk penilaian akhir SOC?", "options": ["Keamanan yang memutus akses warga sah tetap dianggap kegagalan operasional", "Karena warga suka melihat server mati", "Agar skor selalu 0"], "answer": 0, "explanation": "Tujuan pertahanan siber adalah menjaga layanan tetap aman sekaligus dapat dipakai pengguna sah."},
+  {"question": "Apa peran terpenting manusia (analis SOC) dibanding sistem otomatis?", "options": ["Membaca konteks, mengorelasikan bukti, dan mengambil keputusan tepat pada kasus abu-abu", "Mengetik lebih cepat dari CPU", "Menghapus seluruh rule firewall"], "answer": 0, "explanation": "Otomasi menangani volume, sedangkan analis menimbang konteks dan dampak."}
+ ],
+ [
+  {"question": "Setelah serangan 30 hari berhasil ditahan, langkah keberlanjutan apa yang harus dilakukan SOC?", "options": ["Melakukan evaluasi menyeluruh, memperbarui playbook, dan terus melakukan audit rutin", "Mematikan semua firewall karena acara selesai", "Menghapus seluruh sistem pemantauan"], "answer": 0, "explanation": "Keamanan adalah proses berkelanjutan, bukan proyek satu kali."},
+  {"question": "Mengapa latihan simulasi serangan dan respons terminal penting bagi tim defender?", "options": ["Melatih kesiapan teknis dan kecepatan mengambil keputusan di bawah tekanan", "Agar server lebih cepat panas", "Untuk mengganti sistem operasi"], "answer": 0, "explanation": "Keterampilan teknis dan triase yang terlatih menekan risiko kesalahan saat insiden nyata."},
+  {"question": "Pelajaran utama Operation Blackout selama 30 hari adalah?", "options": ["Pertahanan berlapis, pengamatan bukti log, dan respon seimbang menjaga kota tetap menyala", "Satu alat murah cukup untuk semua serangan", "Memblokir semua trafik adalah solusi terbaik"], "answer": 0, "explanation": "Defense in depth dan ketelitian verifikasi menjaga ketersediaan sekaligus kepercayaan publik."}
  ]
 ]

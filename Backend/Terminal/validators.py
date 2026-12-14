@@ -48,7 +48,7 @@ class ContainsValidator(CommandValidator):
         self._part = part
 
     def matches(self, command, ip):
-        return self._part in command
+        return self._part.replace("{ip}", ip) in command
 
 
 class AnyOfValidator(CommandValidator):

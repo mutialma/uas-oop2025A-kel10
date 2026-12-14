@@ -49,7 +49,7 @@ class WaveGenerator:
     def generate(self, day: int, attack_types: List[str], sequential: bool,
                  final_chapter: bool, defenses: DefenseManager) -> WaveSchedule:
         rng = self._rng
-        n = 9 if day == 7 else 3 + day
+        n = min(12, 3 + (day + 2) // 3 + (1 if day == 30 else 0))
         used = set()
         waves: List[WaveSpec] = []
         for _ in range(n):

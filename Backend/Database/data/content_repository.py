@@ -10,7 +10,7 @@ from Frontend.exceptions import ContentError
 from Backend.Terminal.mission import TerminalMission
 
 CONTENT_DIR = Path(__file__).parent / "content"
-DAYS = 7
+DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -112,14 +112,14 @@ class ContentRepository:
 
     def _validate(self) -> None:
         if len(self._missions) != DAYS or len(self.quizzes) != DAYS or len(self.daily_quests) != DAYS:
-            raise ContentError("konten harus berisi 7 hari")
+            raise ContentError(f"konten harus berisi {DAYS} hari")
         if len(self.story) != DAYS - 1 or len(self.decisions) != DAYS - 1:
-            raise ContentError("cerita dan keputusan harus 6 buah (hari 2-7)")
+            raise ContentError(f"cerita dan keputusan harus {DAYS - 1} buah (hari 2-{DAYS})")
 
     # --- akses ---
     @staticmethod
     def chapter_index(day: int) -> int:
-        return 0 if day <= 2 else 1 if day == 3 else 2 if day <= 5 else 3 if day == 6 else 4
+        return min(9, max(0, (day - 1) // 3))
 
     def chapter(self, day: int) -> Chapter:
         return self.chapters[self.chapter_index(day)]

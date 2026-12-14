@@ -1,5 +1,5 @@
 """Misi harian, tantangan opsional, dan catatan MANTIS/keputusan."""
-from tkinter import ttk
+import customtkinter as ctk
 
 from Backend.Controller.analytics import LABEL
 from Frontend.Layout import theme
@@ -25,9 +25,24 @@ class MissionPanel(Panel):
         self._sig = lines
         self.clear_body()
         for text, tag, col in lines:
-            f = ttk.Frame(self.body, style="Card.TFrame")
+            f = ctk.CTkFrame(
+                self.body,
+                fg_color=theme.CARD,
+                corner_radius=9,
+                border_width=1,
+                border_color=theme.LINE_SOFT,
+            )
             f.pack(fill="x", pady=2)
-            ttk.Label(f, text=tag, style="Muted.TLabel").pack(side="right")
-            l = ttk.Label(f, text=text, style="Card.TLabel", wraplength=270, justify="left")
-            l.configure(foreground=col)
-            l.pack(side="left", fill="x")
+            if tag:
+                ctk.CTkLabel(
+                    f, text=tag, text_color=theme.ACCENT, font=theme.FONT_S, anchor="e"
+                ).pack(side="right", padx=(6, 10), pady=5)
+            ctk.CTkLabel(
+                f,
+                text=text,
+                text_color=col,
+                font=theme.FONT_S,
+                wraplength=255,
+                justify="left",
+                anchor="w",
+            ).pack(side="left", fill="x", expand=True, padx=(10, 4), pady=5)

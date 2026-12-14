@@ -1,82 +1,98 @@
-"""Layar Masuk / Daftar: panel hero jaringan di kiri, formulir di kanan."""
+"""Layar Masuk / Daftar: panel hero jaringan di kiri, formulir CustomTkinter di kanan."""
 from __future__ import annotations
 
 import math
 import tkinter as tk
+import customtkinter as ctk
 
 from Frontend.exceptions import AuthError, InvalidCredentialsError, InvalidInputError, UsernameTakenError
 from Frontend.Layout import theme
 
-W, H = 900, 640
+W, H = 920, 650
 HERO_W = 420
 FORM_BG = theme.PANEL
-FIELD_BG = "#0d1626"
+FIELD_BG = theme.FIELD_BG
 
 
-class Field(tk.Frame):
-    """Kolom isian dengan label, bingkai menyala saat fokus, pesan galat, dan opsi tampil/sembunyi."""
+class Field(ctk.CTkFrame):
+    """Kolom isian membulat dengan sorotan fokus, pesan galat, dan opsi tampil/sembunyi."""
 
-    def __init__(self, parent, label, secret=False):
-        super().__init__(parent, bg=FORM_BG)
-        tk.Label(self, text=label, bg=FORM_BG, fg=theme.MUTED, font=theme.FONT_S).pack(anchor="w")
-        self._box = tk.Frame(self, bg=theme.LINE, padx=1, pady=1)
-        self._box.pack(fill="x", pady=(3, 0))
-        inner = tk.Frame(self._box, bg=FIELD_BG)
-        inner.pack(fill="x")
+    def __init__(self, parent, label: str, secret: bool = False):
+        super().__init__(parent, fg_color="transparent")
+        ctk.CTkLabel(self, text=label, text_color=theme.MUTED, font=theme.FONT_S).pack(anchor="w")
+        self._box = ctk.CTkFrame(
+            self,
+            fg_color=FIELD_BG,
+            corner_radius=theme.BTN_RADIUS,
+            border_width=1,
+            border_color=theme.LINE,
+        )
+        self._box.pack(fill="x", pady=(4, 0))
         self._secret = secret
-        self.entry = tk.Entry(inner, show="•" if secret else "", bg=FIELD_BG, fg=theme.TEXT,
-                              insertbackground=theme.ACCENT, relief="flat", font=("Segoe UI", 11),
-                              highlightthickness=0)
-        self.entry.pack(side="left", fill="x", expand=True, ipady=7, padx=(10, 0))
-        self.entry.bind("<FocusIn>", lambda e: self._box.configure(bg=theme.ACCENT))
-        self.entry.bind("<FocusOut>", lambda e: self._box.configure(bg=theme.LINE if not self._err.cget("text") else theme.BAD))
+        self._hidden = secret
+        self.entry = ctk.CTkEntry(
+            self._box,
+            show="•" if secret else "",
+            fg_color="transparent",
+            border_width=0,
+            text_color=theme.TEXT,
+            font=("Segoe UI", 13),
+            height=38,
+        )
+        self.entry.pack(side="left", fill="x", expand=True, padx=(10, 4), pady=2)
+        self.entry.bind("<FocusIn>", lambda _e: self._box.configure(border_color=theme.ACCENT))
+        self.entry.bind("<FocusOut>", lambda _e: self._box.configure(
+            border_color=theme.BAD if self._err.cget("text") else theme.LINE
+        ))
         if secret:
-            self._eye = tk.Label(inner, text="tampilkan", bg=FIELD_BG, fg=theme.MUTED, font=theme.FONT_S,
-                                 cursor="hand2", padx=10)
-            self._eye.pack(side="right")
-            self._eye.bind("<Button-1>", self._toggle)
-        self._err = tk.Label(self, text="", bg=FORM_BG, fg=theme.BAD, font=theme.FONT_S, anchor="w")
-        self._err.pack(fill="x")
+            self._eye = theme.SmoothButton(
+                self._box,
+                text="Tampilkan",
+                command=self._toggle,
+                variant="subtle",
+                width=82,
+                height=28,
+                corner_radius=8,
+                font=theme.FONT_S,
+            )
+            self._eye.pack(side="right", padx=(0, 6))
+        self._err = ctk.CTkLabel(self, text="", text_color=theme.BAD, font=theme.FONT_S, anchor="w", height=16)
+        self._err.pack(fill="x", pady=(2, 0))
 
-    def _toggle(self, _e):
-        show = self.entry.cget("show") == ""
-        self.entry.configure(show="•" if show else "")
-        self._eye.configure(text="tampilkan" if show else "sembunyikan")
+    def _toggle(self):
+        self._hidden = not self._hidden
+        self.entry.configure(show="•" if self._hidden else "")
+        self._eye.configure(text="Tampilkan" if self._hidden else "Sembunyikan")
 
-    def get(self):
+    def get(self) -> str:
         return self.entry.get()
 
-    def set(self, value):
+    def set(self, value: str) -> None:
         self.entry.delete(0, "end")
         self.entry.insert(0, value)
 
-    def clear(self):
+    def clear(self) -> None:
         self.entry.delete(0, "end")
 
-    def error(self, msg=""):
+    def error(self, msg: str = "") -> None:
         self._err.configure(text=msg)
-        self._box.configure(bg=theme.BAD if msg else theme.LINE)
+        self._box.configure(border_color=theme.BAD if msg else theme.LINE)
 
 
-class Button(tk.Label):
-    """Tombol datar dengan efek hover."""
-
-    def __init__(self, parent, text, command, primary=True):
-        self._bg = theme.ACCENT if primary else FORM_BG
-        self._hover = "#67e8f9" if primary else theme.CARD
-        fg = theme.ON_ACCENT if primary else theme.MUTED
-        super().__init__(parent, text=text, bg=self._bg, fg=fg, font=theme.FONT_B, cursor="hand2", pady=9)
-        self._fg = fg
-        self.bind("<Enter>", lambda e: self.configure(bg=self._hover, fg=fg if primary else theme.TEXT))
-        self.bind("<Leave>", lambda e: self.configure(bg=self._bg, fg=fg))
-        self.bind("<Button-1>", lambda e: command())
-
-
-class StrengthMeter(tk.Canvas):
+class StrengthMeter(ctk.CTkFrame):
     LEVELS = [("", theme.LINE), ("Lemah", theme.BAD), ("Cukup", theme.WARN), ("Baik", "#a3e635"), ("Kuat", theme.OK)]
 
     def __init__(self, parent):
-        super().__init__(parent, width=392, height=18, bg=FORM_BG, highlightthickness=0)
+        super().__init__(parent, fg_color="transparent")
+        bars = ctk.CTkFrame(self, fg_color="transparent")
+        bars.pack(side="left", fill="x", expand=True)
+        self._segs = []
+        for i in range(4):
+            seg = ctk.CTkFrame(bars, height=6, corner_radius=4, fg_color=theme.LINE)
+            seg.pack(side="left", fill="x", expand=True, padx=(0 if i == 0 else 6, 0))
+            self._segs.append(seg)
+        self._lbl = ctk.CTkLabel(self, text="", text_color=theme.MUTED, font=theme.FONT_S, width=48, anchor="e")
+        self._lbl.pack(side="right", padx=(8, 0))
 
     @staticmethod
     def score(pw: str) -> int:
@@ -86,13 +102,12 @@ class StrengthMeter(tk.Canvas):
             + (any(not c.isalnum() for c in pw) or (pw.lower() != pw and pw.upper() != pw))
         return max(1, min(4, pts))
 
-    def update_for(self, pw):
+    def update_for(self, pw: str) -> None:
         sc = self.score(pw)
         label, col = self.LEVELS[sc]
-        self.delete("all")
-        for i in range(4):
-            self.create_rectangle(i * 84, 4, i * 84 + 78, 9, fill=col if i < sc else theme.LINE, outline="")
-        self.create_text(392, 7, text=label, anchor="e", fill=col, font=theme.FONT_S)
+        for i, seg in enumerate(self._segs):
+            seg.configure(fg_color=col if i < sc else theme.LINE)
+        self._lbl.configure(text=label, text_color=col if sc else theme.MUTED)
 
 
 class HeroCanvas(tk.Canvas):
@@ -114,11 +129,11 @@ class HeroCanvas(tk.Canvas):
         for k, (x, y) in self.NODES.items():
             self.create_oval(x - 14, y - 14, x + 14, y + 14, outline=cols[k], width=1)
             self.create_oval(x - 7, y - 7, x + 7, y + 7, fill=cols[k], outline="")
-        self.create_text(36, 70, text="NETWATCH", anchor="w", fill=theme.ACCENT, font=("Segoe UI", 30, "bold"))
-        self.create_text(38, 108, text="OPERATION BLACKOUT", anchor="w", fill=theme.MUTED, font=("Segoe UI", 10, "bold"))
-        self.create_text(38, 450, anchor="nw", fill=theme.TEXT, font=("Segoe UI", 12), width=HERO_W - 70,
-                         text="Lindungi Kota Arunika selama 7 hari.\nBaca pola serangan, blokir MANTIS, jaga layanan warga tetap hidup.")
-        self.create_text(38, 600, anchor="w", fill=theme.MUTED, font=theme.FONT_S, text="PBO UNESA · Simulator pertahanan siber")
+        self.create_text(36, 62, text="NETWATCH", anchor="w", fill=theme.ACCENT, font=("Segoe UI", 30, "bold"))
+        self.create_text(38, 100, text="OPERATION BLACKOUT · 30 HARI", anchor="w", fill=theme.MUTED, font=("Segoe UI", 10, "bold"))
+        self.create_text(38, 446, anchor="nw", fill=theme.TEXT, font=("Segoe UI", 12), width=HERO_W - 70,
+                         text="Lindungi Kota Arunika selama 30 hari.\nBaca pola serangan, blokir MANTIS, jaga layanan warga tetap hidup.")
+        self.create_text(38, 608, anchor="w", fill=theme.MUTED, font=("Segoe UI", 9), text="PBO UNESA · Simulator pertahanan siber 30 hari")
         self._pkts = [self.create_oval(0, 0, 0, 0, fill=c, outline="") for c in (theme.BAD, theme.WARN, theme.ACCENT)]
         self._jobs = None
 
@@ -131,11 +146,12 @@ class HeroCanvas(tk.Canvas):
                 self.after_cancel(self._jobs)
             except tk.TclError:
                 pass
+            self._jobs = None
 
     def _tick(self):
         self._t += 1
         routes = [("net", "fw", "rt", "p"), ("net", "fw", "rt", "d"), ("net", "fw", "rt", "l")]
-        for i, (pk, route) in enumerate(zip(self._pkts, routes)):
+        for pk, (i, route) in zip(self._pkts, enumerate(routes)):
             pts = [self.NODES[n] for n in route]
             segs = [math.dist(pts[j], pts[j + 1]) for j in range(len(pts) - 1)]
             m = ((self._t * 3 + i * 90) % 330) / 330 * sum(segs)
@@ -150,90 +166,128 @@ class HeroCanvas(tk.Canvas):
         self._jobs = self.after(40, self._tick)
 
 
-class LoginWindow(tk.Tk):
+class LoginWindow(ctk.CTk):
     """Hasil: self.account (Account) atau self.guest=True; keduanya kosong bila ditutup.
     self.remember berisi True bila 'ingat username' dicentang."""
 
     def __init__(self, auth, last_user: str = ""):
+        theme.apply_style()
         super().__init__()
         self.title("NETWATCH · Masuk")
-        self.configure(bg=FORM_BG)
+        self.configure(fg_color=FORM_BG)
         self.resizable(False, False)
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
         self.geometry(f"{W}x{H}+{max(0, (sw - W) // 2)}+{max(0, (sh - H) // 2)}")
-        theme.apply_style(self)
         self._auth = auth
         self.account = None
         self.guest = False
         self.remember = bool(last_user)
         self._mode = "login"
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+
         self.hero = HeroCanvas(self)
-        self.hero.pack(side="left")
+        self.hero.pack(side="left", fill="y")
         self.hero.start()
-        self._form = tk.Frame(self, bg=FORM_BG, padx=44)
-        self._form.pack(side="left", fill="both", expand=True)
-        self._build_tabs()
-        self._title = tk.Label(self._form, bg=FORM_BG, fg=theme.TEXT, font=("Segoe UI", 18, "bold"), anchor="w")
+
+        self._form = ctk.CTkFrame(self, fg_color=FORM_BG, corner_radius=0)
+        self._form.pack(side="left", fill="both", expand=True, padx=40, pady=28)
+
+        self._tabs = ctk.CTkSegmentedButton(
+            self._form,
+            values=["Masuk", "Daftar"],
+            command=self._on_tab,
+            corner_radius=12,
+            height=38,
+            fg_color=FIELD_BG,
+            selected_color="#0e7490",
+            selected_hover_color="#0891b2",
+            unselected_color=FIELD_BG,
+            unselected_hover_color=theme.CARD,
+            text_color=theme.TEXT,
+            font=theme.FONT_B,
+        )
+        self._tabs.pack(fill="x", pady=(6, 0))
+        self._tabs.set("Masuk")
+
+        self._title = ctk.CTkLabel(self._form, text="", text_color=theme.TEXT, font=("Segoe UI", 20, "bold"), anchor="w")
         self._title.pack(fill="x", pady=(18, 2))
-        self._sub = tk.Label(self._form, bg=FORM_BG, fg=theme.MUTED, font=theme.FONT, anchor="w")
+        self._sub = ctk.CTkLabel(self._form, text="", text_color=theme.MUTED, font=theme.FONT, anchor="w")
         self._sub.pack(fill="x", pady=(0, 14))
+
         self.user = Field(self._form, "Username")
         self.user.pack(fill="x")
         self.pw = Field(self._form, "Kata sandi", secret=True)
-        self.pw.pack(fill="x")
+        self.pw.pack(fill="x", pady=(2, 0))
         self.meter = StrengthMeter(self._form)
         self.pw2 = Field(self._form, "Ulangi kata sandi", secret=True)
-        self._opts = tk.Frame(self._form, bg=FORM_BG)
+
+        self._opts = ctk.CTkFrame(self._form, fg_color="transparent")
         self._remember_var = tk.BooleanVar(value=bool(last_user))
-        tk.Checkbutton(self._opts, text="Ingat username", variable=self._remember_var, bg=FORM_BG, fg=theme.MUTED,
-                       selectcolor=FIELD_BG, activebackground=FORM_BG, activeforeground=theme.TEXT,
-                       font=theme.FONT_S, bd=0, highlightthickness=0).pack(side="left")
-        self._status = tk.Label(self._form, bg=FORM_BG, fg=theme.BAD, font=theme.FONT_S, anchor="w",
-                                wraplength=330, justify="left")
-        self._submit_btn = Button(self._form, "", self._submit)
-        self._guest_btn = Button(self._form, "Main sebagai tamu", self._guest, primary=False)
-        self._guest_note = tk.Label(self._form, text="Progres tamu tidak terikat ke akun.", bg=FORM_BG,
-                                    fg=theme.MUTED, font=theme.FONT_S)
-        self.pw.entry.bind("<KeyRelease>", lambda e: self.meter.update_for(self.pw.get()))
+        ctk.CTkCheckBox(
+            self._opts,
+            text="Ingat username",
+            variable=self._remember_var,
+            fg_color=theme.ACCENT,
+            hover_color=theme.ACCENT_HOVER,
+            border_color=theme.LINE,
+            checkmark_color=theme.ON_ACCENT,
+            text_color=theme.MUTED,
+            font=theme.FONT_S,
+            corner_radius=6,
+            border_width=2,
+            checkbox_width=18,
+            checkbox_height=18,
+        ).pack(side="left")
+
+        self._status = ctk.CTkLabel(
+            self._form,
+            text="",
+            text_color=theme.BAD,
+            font=theme.FONT_S,
+            anchor="w",
+            wraplength=360,
+            justify="left",
+        )
+        self._submit_btn = theme.SmoothButton(
+            self._form, text="Masuk", command=self._submit, variant="primary", height=42, corner_radius=12
+        )
+        self._guest_btn = theme.SmoothButton(
+            self._form, text="Main sebagai tamu", command=self._guest, variant="ghost", height=38, corner_radius=12
+        )
+        self._guest_note = ctk.CTkLabel(
+            self._form,
+            text="Progres tamu tidak terikat ke akun.",
+            text_color=theme.MUTED,
+            font=theme.FONT_S,
+        )
+
+        self.pw.entry.bind("<KeyRelease>", lambda _e: self.meter.update_for(self.pw.get()))
         for f in (self.user, self.pw, self.pw2):
-            f.entry.bind("<Return>", lambda e: self._submit())
-            f.entry.bind("<Key>", lambda e: self._clear_errors(), add="+")
+            f.entry.bind("<Return>", lambda _e: self._submit())
+            f.entry.bind("<Key>", lambda _e: self._clear_errors(), add="+")
         if last_user:
             self.user.set(last_user)
         self._set_mode("login")
 
-    # ---------- tab ----------
-    def _build_tabs(self):
-        bar = tk.Frame(self._form, bg=FORM_BG)
-        bar.pack(fill="x", pady=(40, 0))
-        self._tabs = {}
-        for key, text in (("login", "Masuk"), ("register", "Daftar")):
-            col = tk.Frame(bar, bg=FORM_BG)
-            col.pack(side="left", padx=(0, 22))
-            lab = tk.Label(col, text=text, bg=FORM_BG, font=theme.FONT_B, cursor="hand2")
-            lab.pack()
-            line = tk.Frame(col, height=2, bg=FORM_BG)
-            line.pack(fill="x", pady=(4, 0))
-            lab.bind("<Button-1>", lambda e, k=key: self._set_mode(k))
-            self._tabs[key] = (lab, line)
+    def _on_tab(self, value: str) -> None:
+        self._set_mode("register" if value == "Daftar" else "login")
 
-    def _set_mode(self, mode):
+    def _set_mode(self, mode: str) -> None:
         self._mode = mode
         reg = mode == "register"
-        for k, (lab, line) in self._tabs.items():
-            on = k == mode
-            lab.configure(fg=theme.TEXT if on else theme.MUTED)
-            line.configure(bg=theme.ACCENT if on else FORM_BG)
+        self._tabs.set("Daftar" if reg else "Masuk")
+        # Contrast text on selected vs unselected pill is handled automatically, keep dark text only if needed
         self._title.configure(text="Buat akun baru" if reg else "Selamat datang kembali")
-        self._sub.configure(text="Simpan progres kampanyemu di akun sendiri." if reg
-                            else "Masuk untuk melanjutkan kampanye.")
+        self._sub.configure(
+            text="Simpan progres kampanyemu di akun sendiri." if reg else "Masuk untuk melanjutkan kampanye."
+        )
         for w in (self.meter, self.pw2, self._opts, self._status, self._submit_btn, self._guest_btn, self._guest_note):
             w.pack_forget()
         if reg:
-            self.meter.pack(fill="x", pady=(0, 6))
+            self.meter.pack(fill="x", pady=(0, 8))
             self.pw2.pack(fill="x")
         else:
-            self._opts.pack(fill="x", pady=(2, 0))
+            self._opts.pack(fill="x", pady=(4, 0))
         self._status.pack(fill="x", pady=(4, 0))
         self._submit_btn.configure(text="Daftar dan Masuk" if reg else "Masuk")
         self._submit_btn.pack(fill="x", pady=(8, 10))
@@ -241,15 +295,15 @@ class LoginWindow(tk.Tk):
         self._guest_note.pack(pady=(6, 0))
         self._clear_errors()
         self.meter.update_for(self.pw.get())
-        (self.user if not self.user.get() else self.pw).entry.focus_set()
+        target = self.user if not self.user.get() else self.pw
+        self.after(30, target.entry.focus_set)
 
-    def _clear_errors(self):
+    def _clear_errors(self) -> None:
         for f in (self.user, self.pw, self.pw2):
             f.error("")
         self._status.configure(text="")
 
-    # ---------- aksi ----------
-    def _submit(self):
+    def _submit(self) -> None:
         self._clear_errors()
         u, p = self.user.get(), self.pw.get()
         if not u.strip():
@@ -277,12 +331,13 @@ class LoginWindow(tk.Tk):
         else:
             self.account = acc
             self.remember = self._remember_var.get()
-            self._close()
+            self.destroy()
 
-    def _guest(self):
+    def _guest(self) -> None:
         self.guest = True
-        self._close()
-
-    def _close(self):
-        self.hero.stop()
         self.destroy()
+
+    def destroy(self) -> None:
+        if hasattr(self, "hero"):
+            self.hero.stop()
+        theme.destroy_clean(self, super().destroy)

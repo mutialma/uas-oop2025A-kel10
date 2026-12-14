@@ -139,11 +139,15 @@ class GameSession:
     def new_game(self, day: int = 1) -> None:
         d = max(1, min(DAYS, day))
         self.campaign = Campaign(day=d)
-        self.treasury.set(80 + (d - 1) * 35)
+        self.treasury.set(80 + (d - 1) * 15)
         self.trust = 100.0
         self.network.restore({"portal": 100, "db": 100, "lamp": 100})
-        self.defenses.set_levels({"fw": min(3, 1 + (d > 2) + (d > 4)), "rl": int(d >= 3) + int(d >= 5),
-                                  "ids": 1 + int(d >= 4), "auto": 0})
+        self.defenses.set_levels({
+            "fw": min(3, 1 + int(d >= 5) + int(d >= 12)),
+            "rl": min(3, int(d >= 4) + int(d >= 11) + int(d >= 20)),
+            "ids": min(3, 1 + int(d >= 8) + int(d >= 16)),
+            "auto": 0,
+        })
         self.modifier = Modifier()
         self.reset_day()
 
@@ -181,7 +185,8 @@ class GameSession:
         if self.phase not in ("brief",):
             raise InvalidActionError("hari hanya bisa dimulai dari fase briefing")
         sched = self.waves.generate(self.day, list(self.chapter.attack_types), self.chapter.sequential,
-                                    self.content.chapter_index(self.day) == 4, self.defenses)
+                                    self.content.chapter_index(self.day) == len(self.content.chapters) - 1,
+                                    self.defenses)
         self._schedule = sched.waves
         self.adapt = sched.adapt
         if self.adapt:

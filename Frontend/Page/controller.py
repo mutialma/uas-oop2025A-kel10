@@ -1,14 +1,12 @@
 """GameController: menghubungkan GameSession (model) dengan view Tkinter."""
 from __future__ import annotations
 
-from tkinter import messagebox
-
 from Backend.Controller.session import GameSession, TICK_MS
 from Frontend.exceptions import InvalidActionError, NetwatchError
 
 from .app import NetwatchApp
 from Frontend.Dialogs import (BriefingDialog, DebriefDialog, EndingDialog, FailDialog, HistoryDialog, LevelMenuDialog,
-                              StoryDialog, TerminalDialog)
+                              ModalDialog, StoryDialog, TerminalDialog)
 
 
 class GameController:
@@ -66,7 +64,10 @@ class GameController:
         try:
             reward = self.s.apply_decision(i)
         except InvalidActionError as exc:
-            messagebox.showwarning("NETWATCH", str(exc))
+            dlg = ModalDialog(self.app, "NETWATCH", 420, 220, closable=True)
+            dlg.heading("Aksi Tidak Valid")
+            dlg.card("", str(exc), "warn")
+            dlg.add_button("Mengerti", dlg.close)
             return ""
         self.refresh()
         return reward

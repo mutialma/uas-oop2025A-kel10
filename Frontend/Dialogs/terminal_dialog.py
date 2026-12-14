@@ -1,6 +1,5 @@
 """Misi Terminal interaktif, diakhiri layar Review Materi."""
-import tkinter as tk
-from tkinter import ttk
+import customtkinter as ctk
 
 from Frontend.Layout import theme
 from .base import ModalDialog
@@ -12,18 +11,55 @@ class TerminalDialog(ModalDialog):
         self._s, self._term, self._done = session, term, on_done
         self.heading(f"Misi Terminal: {term.mission.title}")
         self.para("Ketik command Linux sungguhan untuk menangani insiden. Ketik help untuk bantuan.", muted=True)
-        self._out = tk.Text(self._text, height=12, width=76, bg=theme.TERM_BG, fg=theme.OK, font=theme.MONO,
-                            relief="flat", wrap="word", state="disabled", padx=8, pady=6)
-        self._out.tag_configure("tg", foreground=theme.WARN)
-        self._out.tag_configure("tc", foreground=theme.TEXT)
-        self._out.tag_configure("te", foreground=theme.BAD)
+
+        self._out = ctk.CTkTextbox(
+            self.content_parent,
+            height=240,
+            fg_color=theme.TERM_BG,
+            text_color=theme.OK,
+            font=theme.MONO,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.LINE,
+            wrap="word",
+            state="disabled",
+        )
+        self._out.tag_config("tg", foreground=theme.WARN)
+        self._out.tag_config("tc", foreground=theme.TEXT)
+        self._out.tag_config("te", foreground=theme.BAD)
         self.widget(self._out)
-        row = tk.Frame(self._text, bg=theme.TERM_BG)
-        tk.Label(row, text="soc@arunika:~$", bg=theme.TERM_BG, fg=theme.OK, font=theme.MONO).pack(side="left")
-        self._entry = tk.Entry(row, bg=theme.TERM_BG, fg=theme.TEXT, insertbackground=theme.TEXT, font=theme.MONO,
-                               relief="flat", width=52)
-        self._entry.pack(side="left", padx=6)
+
+        row = ctk.CTkFrame(
+            self.content_parent,
+            fg_color=theme.TERM_BG,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.LINE,
+        )
+        ctk.CTkLabel(
+            row, text="soc@arunika:~$", text_color=theme.OK, font=theme.MONO
+        ).pack(side="left", padx=(12, 6), pady=6)
+        self._entry = ctk.CTkEntry(
+            row,
+            fg_color="transparent",
+            border_width=0,
+            text_color=theme.TEXT,
+            font=theme.MONO,
+            height=34,
+        )
+        self._entry.pack(side="left", fill="x", expand=True, padx=(0, 6), pady=4)
+        theme.SmoothButton(
+            row,
+            text="Jalankan",
+            command=self._submit,
+            variant="primary",
+            width=84,
+            height=28,
+            corner_radius=8,
+            font=theme.FONT_S,
+        ).pack(side="right", padx=(0, 8), pady=4)
         self.widget(row)
+
         self._entry.bind("<Return>", self._submit)
         self._hint_btn = self.add_button("Hint", self._hint, ghost=True)
         self.add_button("Lewati", self._skip, ghost=True)

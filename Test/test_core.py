@@ -42,7 +42,7 @@ class TerminalTests(unittest.TestCase):
 
     def test_every_mission_has_answer_accepted(self):
         c = ContentRepository()
-        for day in range(1, 8):
+        for day in range(1, 31):
             for m in c.missions_for(day):
                 ts = TerminalSession(m, random.Random(1))
                 for step in m.steps:
@@ -72,11 +72,11 @@ class EngineTests(unittest.TestCase):
     def test_full_campaign(self):
         s = self.play(1)
         self.assertEqual(s.phase, "debrief")
-        self.assertEqual(s.day, 7)
-        self.assertEqual(len(s.campaign.stars), 7)
+        self.assertEqual(s.day, 30)
+        self.assertEqual(len(s.campaign.stars), 30)
 
     def test_do_nothing_hurts(self):
-        s = GameSession(ContentRepository(), rng=random.Random(2)); s.new_game(7)
+        s = GameSession(ContentRepository(), rng=random.Random(2)); s.new_game(30)
         s.defenses.set_levels({"fw": 0, "rl": 0, "ids": 0, "auto": 0})
         s.start_day()
         while s.phase == "running":
@@ -85,7 +85,7 @@ class EngineTests(unittest.TestCase):
         self.assertLess(s.uptime, 60)
 
     def test_retry_restores(self):
-        s = GameSession(ContentRepository(), rng=random.Random(2)); s.new_game(7)
+        s = GameSession(ContentRepository(), rng=random.Random(2)); s.new_game(30)
         s.defenses.set_levels({"fw": 0, "rl": 0, "ids": 0, "auto": 0})
         cr = s.treasury.balance
         s.start_day()
