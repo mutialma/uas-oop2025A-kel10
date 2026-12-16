@@ -143,5 +143,63 @@ class AuthTests(unittest.TestCase):
         with self.assertRaises(InvalidCredentialsError): self.auth.login("nobody", "abcdef")
 
 
+class AttackTests(unittest.TestCase):
+    def test_counter_attack_ops(self):
+        s = GameSession(ContentRepository(), rng=random.Random(2))
+        s.treasury.set(300)
+        s.start_day()
+        s.attack("recon")
+        self.assertEqual(s.mantis_hp, 85)
+        self.assertGreater(s.attack_cd["recon"], 0)
+        s.attack("sinkhole")
+        self.assertEqual(s.mantis_hp, 60)
+        s.attack("takedown")
+        self.assertEqual(s.mantis_hp, 20)
+        # Simulasikan cooldown selesai dan lumpuhkan MANTIS C2
+        s.attack_cd["takedown"] = 0
+        s.attack("takedown")
+        self.assertEqual(s.mantis_hp, 0)
+        self.assertTrue(s.mantis_disrupted)
+
+    def test_attack_mode_30_cities_all_solvable(self):
+        from Backend.Controller.attack_mode import AttackCitySession, load_attack_cities
+        from Backend.Database.data.repository import MemorySaveRepository
+        cities = load_attack_cities()
+        self.assertEqual(len(cities), 30)
+        self.assertEqual([c.id for c in cities], list(range(1, 31)))
+        self.assertEqual(len({c.flag for c in cities}), 30)
+        self.assertTrue({"Mudah", "Menengah", "Sulit", "Ahli"}.issubset({c.difficulty for c in cities}))
+        repo = MemorySaveRepository()
+        for city in cities:
+            self.assertGreaterEqual(len(city.steps), 4, f"Kota {city.id} harus minimal 4 tahap")
+            sess = AttackCitySession(city, repo)
+            for st in city.steps:
+                if st.kind == "web":
+                    page, msg = sess.inspect_web(st.answer)
+                    self.assertIsNotNone(page)
+                    self.assertIsNotNone(msg)
+                elif st.kind == "file":
+                    content, msg = sess.inspect_file(st.answer)
+                    self.assertIsNotNone(content)
+                    self.assertIsNotNone(msg)
+                elif st.kind == "photo":
+                    txt, msg = sess.inspect_photo(st.answer)
+                    self.assertTrue(bool(txt))
+                    self.assertIsNotNone(msg)
+                elif st.kind == "decoder":
+                    msg = sess.check_decoded(st.answer)
+                    self.assertIsNotNone(msg)
+                else:
+                    kind, out, _ = sess.submit_command(st.answer)
+                    self.assertIn(kind, ("ok", "done"), f"Kota {city.id} gagal di step: {st.answer}")
+            self.assertTrue(sess.flag_revealed)
+            ok_bad, _, _ = sess.submit_flag("FLAG{salah}")
+            self.assertFalse(ok_bad)
+            ok, _, pts = sess.submit_flag(city.flag)
+            self.assertTrue(ok)
+            self.assertGreater(pts, 0)
+        self.assertEqual(len(repo.load_attack_flags()), 30)
+
+
 if __name__ == "__main__":
     unittest.main()

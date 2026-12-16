@@ -111,31 +111,49 @@ class StrengthMeter(ctk.CTkFrame):
 
 
 class HeroCanvas(tk.Canvas):
-    """Ilustrasi jaringan bernyala dengan paket data yang bergerak."""
+    """Ilustrasi jaringan bernyala dengan paket data yang bergerak (responsif saat diperbesar)."""
 
-    NODES = {"net": (70, 280), "fw": (150, 280), "rt": (240, 280), "p": (330, 190), "d": (340, 280), "l": (330, 370)}
+    BASE_NODES = {"net": (70, 280), "fw": (150, 280), "rt": (240, 280), "p": (330, 190), "d": (340, 280), "l": (330, 370)}
     LINKS = [("net", "fw"), ("fw", "rt"), ("rt", "p"), ("rt", "d"), ("rt", "l")]
 
     def __init__(self, parent):
         super().__init__(parent, width=HERO_W, height=H, bg="#08101f", highlightthickness=0)
         self._t = 0
-        for x in range(0, HERO_W, 30):
-            self.create_line(x, 0, x, H, fill="#0e1a30")
-        for y in range(0, H, 30):
-            self.create_line(0, y, HERO_W, y, fill="#0e1a30")
+        self._jobs = None
+        self._cw = HERO_W
+        self._ch = H
+        self.NODES = dict(self.BASE_NODES)
+        self._pkts = []
+        self._redraw(HERO_W, H)
+        self.bind("<Configure>", self._on_resize)
+
+    def _on_resize(self, e):
+        if abs(e.width - self._cw) < 4 and abs(e.height - self._ch) < 4:
+            return
+        self._cw, self._ch = max(HERO_W, e.width), max(H, e.height)
+        self._redraw(self._cw, self._ch)
+
+    def _redraw(self, cw: int, ch: int):
+        self.delete("all")
+        ox = (cw - HERO_W) / 2
+        oy = (ch - H) / 2
+        self.NODES = {k: (x + ox, y + oy) for k, (x, y) in self.BASE_NODES.items()}
+        for x in range(0, cw + 30, 30):
+            self.create_line(x, 0, x, ch, fill="#0e1a30")
+        for y in range(0, ch + 30, 30):
+            self.create_line(0, y, cw, y, fill="#0e1a30")
         for a, b in self.LINKS:
             self.create_line(*self.NODES[a], *self.NODES[b], fill="#1e3a5f", width=2)
         cols = {"net": theme.MUTED, "fw": theme.WARN, "rt": theme.OK, "p": "#4a9bea", "d": "#8b5cf6", "l": theme.WARN}
         for k, (x, y) in self.NODES.items():
             self.create_oval(x - 14, y - 14, x + 14, y + 14, outline=cols[k], width=1)
             self.create_oval(x - 7, y - 7, x + 7, y + 7, fill=cols[k], outline="")
-        self.create_text(36, 62, text="NETWATCH", anchor="w", fill=theme.ACCENT, font=("Segoe UI", 30, "bold"))
-        self.create_text(38, 100, text="OPERATION BLACKOUT · 30 HARI", anchor="w", fill=theme.MUTED, font=("Segoe UI", 10, "bold"))
-        self.create_text(38, 446, anchor="nw", fill=theme.TEXT, font=("Segoe UI", 12), width=HERO_W - 70,
+        self.create_text(36 + ox, 62 + oy, text="NETWATCH", anchor="w", fill=theme.ACCENT, font=("Segoe UI", 30, "bold"))
+        self.create_text(38 + ox, 100 + oy, text="OPERATION BLACKOUT · 30 HARI", anchor="w", fill=theme.MUTED, font=("Segoe UI", 10, "bold"))
+        self.create_text(38 + ox, 446 + oy, anchor="nw", fill=theme.TEXT, font=("Segoe UI", 12), width=HERO_W - 70,
                          text="Lindungi Kota Arunika selama 30 hari.\nBaca pola serangan, blokir MANTIS, jaga layanan warga tetap hidup.")
-        self.create_text(38, 608, anchor="w", fill=theme.MUTED, font=("Segoe UI", 9), text="PBO UNESA · Simulator pertahanan siber 30 hari")
+        self.create_text(38 + ox, ch - 28, anchor="w", fill=theme.MUTED, font=("Segoe UI", 9), text="PBO UNESA · Simulator pertahanan siber 30 hari")
         self._pkts = [self.create_oval(0, 0, 0, 0, fill=c, outline="") for c in (theme.BAD, theme.WARN, theme.ACCENT)]
-        self._jobs = None
 
     def start(self):
         self._tick()
@@ -175,9 +193,9 @@ class LoginWindow(ctk.CTk):
         super().__init__()
         self.title("NETWATCH · Masuk")
         self.configure(fg_color=FORM_BG)
-        self.resizable(False, False)
-        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
-        self.geometry(f"{W}x{H}+{max(0, (sw - W) // 2)}+{max(0, (sh - H) // 2)}")
+        self.resizable(True, True)
+        self.minsize(W, H)
+        theme.maximize_window(self)
         self._auth = auth
         self.account = None
         self.guest = False
@@ -186,11 +204,13 @@ class LoginWindow(ctk.CTk):
         self.protocol("WM_DELETE_WINDOW", self.destroy)
 
         self.hero = HeroCanvas(self)
-        self.hero.pack(side="left", fill="y")
+        self.hero.pack(side="left", fill="both", expand=True)
         self.hero.start()
 
-        self._form = ctk.CTkFrame(self, fg_color=FORM_BG, corner_radius=0)
-        self._form.pack(side="left", fill="both", expand=True, padx=40, pady=28)
+        right_wrap = ctk.CTkFrame(self, fg_color=FORM_BG, corner_radius=0)
+        right_wrap.pack(side="right", fill="both", expand=True)
+        self._form = ctk.CTkFrame(right_wrap, fg_color=FORM_BG, corner_radius=0, width=400)
+        self._form.place(relx=0.5, rely=0.5, anchor="center", relwidth=0.82)
 
         self._tabs = ctk.CTkSegmentedButton(
             self._form,

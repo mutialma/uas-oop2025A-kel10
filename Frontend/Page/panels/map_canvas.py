@@ -55,14 +55,26 @@ class MapCanvas(tk.Canvas):
         self._scale = 1.0
         self._ox = 0.0
         self._oy = 0.0
+        self._resize_job = None
         self.bind("<Configure>", self._on_resize)
 
     def _on_resize(self, e):
         cw, ch = max(e.width, 200), max(e.height, 160)
         s = min(cw / W, ch / H)
+        if abs(s - self._scale) < 0.002 and abs((cw - W * s) / 2 - self._ox) < 1 and abs((ch - H * s) / 2 - self._oy) < 1:
+            return
         self._scale = s
         self._ox = (cw - W * s) / 2
         self._oy = (ch - H * s) / 2
+        if self._resize_job is not None:
+            try:
+                self.after_cancel(self._resize_job)
+            except tk.TclError:
+                pass
+        self._resize_job = self.after(25, self._do_resize_refresh)
+
+    def _do_resize_refresh(self):
+        self._resize_job = None
         self.refresh()
 
     def _tr(self, x, y):
@@ -163,6 +175,7 @@ class MapCanvas(tk.Canvas):
         self._rings()
         self._enemies()
         self._zap()
+        self._counter_beam()
         for nid in GP:
             self._label(nid, hp.get(nid))
 
@@ -293,6 +306,18 @@ class MapCanvas(tk.Canvas):
         self._line(X(a, b), Y(a, b) - 20, X(c, d), Y(c, d) - 7, fill="#0891b2", width=5)
         self._line(X(a, b), Y(a, b) - 20, X(c, d), Y(c, d) - 7, fill="#67e8f9", width=2)
         self._oval(X(c, d) - 16, Y(c, d) - 23, X(c, d) + 16, Y(c, d) + 9, outline="#22d3ee", width=3)
+
+    def _counter_beam(self):
+        op = getattr(self._s, "last_attack", None)
+        if op is None or self._s.phase != "running":
+            return
+        self._s.last_attack = None
+        sx, sy = X(3, 2), Y(3, 2) - 48
+        tx, ty = X(0, 2), Y(0, 2) - 22
+        self._line(sx, sy, tx, ty, fill="#ef4444", width=6)
+        self._line(sx, sy, tx, ty, fill="#fde047", width=2)
+        self._oval(tx - 24, ty - 16, tx + 24, ty + 16, outline="#f97316", width=3)
+        self._oval(tx - 14, ty - 10, tx + 14, ty + 10, outline="#fde047", width=2)
 
     def _label(self, nid, hp):
         a, b = GP[nid]

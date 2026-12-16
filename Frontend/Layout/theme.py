@@ -76,17 +76,48 @@ def apply_style(_root=None) -> None:
     ctk.set_default_color_theme("dark-blue")
 
 
+def maximize_window(window: tk.Tk) -> None:
+    """Paksa jendela CustomTkinter langsung maximized setelah mainloop() mengatur titlebar Windows."""
+    def _do():
+        try:
+            window.state("zoomed")
+        except tk.TclError:
+            pass
+    _do()
+    window.after(30, _do)
+    window.after(120, _do)
+
+
 def destroy_clean(window: tk.Misc, super_destroy) -> None:
-    """Batalkan semua callback `after` yang tertunda sebelum menghancurkan jendela."""
+    """Tutup jendela dengan bersih agar mainloop selalu keluar tanpa layar kosong maupun error after."""
+    if isinstance(window, tk.Tk):
+        try:
+            window.withdraw()
+        except tk.TclError:
+            pass
+        try:
+            window.quit()
+        except tk.TclError:
+            pass
+        try:
+            for aid in window.tk.call("after", "info"):
+                try:
+                    window.after_cancel(aid)
+                except tk.TclError:
+                    pass
+        except tk.TclError:
+            pass
     try:
-        for aid in window.tk.call("after", "info"):
+        super_destroy()
+    except tk.TclError:
+        if isinstance(window, tk.Tk):
             try:
-                window.after_cancel(aid)
+                window.tk.call("destroy", ".")
             except tk.TclError:
                 pass
-    except tk.TclError:
-        pass
-    super_destroy()
+    finally:
+        if isinstance(window, tk.Tk) and getattr(tk, "_default_root", None) is window:
+            tk._default_root = None
 
 
 class SmoothButton(ctk.CTkButton):
@@ -151,6 +182,22 @@ class SmoothButton(ctk.CTkButton):
                 border_color=self._base_border,
                 cursor="hand2",
             )
+
+    def set_variant(self, variant: str) -> None:
+        self._variant = variant if variant in _VARIANTS else "primary"
+        spec = _VARIANTS[self._variant]
+        self._base_fg = spec["fg_color"]
+        self._base_hover = spec["hover_color"]
+        self._base_text = spec["text_color"]
+        self._base_border = spec["border_color"]
+        self._base_border_w = spec["border_width"]
+        super().configure(
+            fg_color=self._base_fg,
+            hover_color=self._base_hover,
+            text_color=self._base_text,
+            border_color=self._base_border,
+            border_width=self._base_border_w,
+        )
 
     def configure(self, require_redraw=False, **kwargs):
         if "state" in kwargs:

@@ -60,6 +60,12 @@ class SaveRepository(ABC):
     def load_history(self) -> List[dict]:
         return []
 
+    def record_attack_flag(self, city_id: int, data: dict) -> None:
+        return None
+
+    def load_attack_flags(self) -> Dict[int, dict]:
+        return {}
+
 
 class MemorySaveRepository(SaveRepository):
     """Penyimpanan sementara di memori (untuk mode Tamu agar tidak tersimpan setelah logout)."""
@@ -68,6 +74,7 @@ class MemorySaveRepository(SaveRepository):
         self._campaign: Optional[SaveData] = None
         self._best: Dict[int, int] = {}
         self._history: List[dict] = []
+        self._attack_flags: Dict[int, dict] = {}
 
     def load_campaign(self) -> Optional[SaveData]:
         return SaveData.from_dict(self._campaign.to_dict()) if self._campaign else None
@@ -90,6 +97,12 @@ class MemorySaveRepository(SaveRepository):
 
     def load_history(self) -> List[dict]:
         return list(self._history)
+
+    def record_attack_flag(self, city_id: int, data: dict) -> None:
+        self._attack_flags[int(city_id)] = dict(data)
+
+    def load_attack_flags(self) -> Dict[int, dict]:
+        return dict(self._attack_flags)
 
 
 class JsonSaveRepository(SaveRepository):
@@ -144,6 +157,15 @@ class JsonSaveRepository(SaveRepository):
     def load_history(self) -> List[dict]:
         return list(self._read().get("history", []))
 
+    def record_attack_flag(self, city_id: int, data: dict) -> None:
+        d = self._read()
+        flags = d.setdefault("attack_flags", {})
+        flags[str(city_id)] = dict(data)
+        self._write(d)
+
+    def load_attack_flags(self) -> Dict[int, dict]:
+        return {int(k): v for k, v in self._read().get("attack_flags", {}).items()}
+
 
 class SqliteSaveRepository(SaveRepository):
     def __init__(self, path):
@@ -153,6 +175,7 @@ class SqliteSaveRepository(SaveRepository):
                 c.execute("CREATE TABLE IF NOT EXISTS campaign (id INTEGER PRIMARY KEY CHECK(id=1), body TEXT)")
                 c.execute("CREATE TABLE IF NOT EXISTS best (day INTEGER PRIMARY KEY, stars INTEGER)")
                 c.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT)")
+                c.execute("CREATE TABLE IF NOT EXISTS attack_flags (city_id INTEGER PRIMARY KEY, body TEXT)")
         except sqlite3.Error as exc:
             raise SaveFileError(f"basis data tidak dapat dibuka: {exc}") from exc
 
@@ -189,3 +212,12 @@ class SqliteSaveRepository(SaveRepository):
         with self._conn() as c:
             rows = c.execute("SELECT body FROM history ORDER BY id DESC LIMIT 50").fetchall()
         return [json.loads(r[0]) for r in rows]
+
+    def record_attack_flag(self, city_id: int, data: dict) -> None:
+        with self._conn() as c:
+            c.execute("INSERT OR REPLACE INTO attack_flags(city_id, body) VALUES (?, ?)", (int(city_id), json.dumps(data)))
+
+    def load_attack_flags(self) -> Dict[int, dict]:
+        with self._conn() as c:
+            rows = c.execute("SELECT city_id, body FROM attack_flags").fetchall()
+        return {int(cid): json.loads(body) for cid, body in rows}

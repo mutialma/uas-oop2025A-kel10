@@ -27,7 +27,7 @@ class ThreatFeedPanel(Panel):
 
     def refresh(self):
         s = self.session
-        sig = tuple((a.id, a.blocked, a.done, a.investigated) for a in s.alerts) + (s.treasury.balance,)
+        sig = tuple((a.id, a.blocked, a.done, a.investigated) for a in s.alerts) + (s.modifier.free_inv,)
         if sig == self._sig:
             return
         self._sig = sig

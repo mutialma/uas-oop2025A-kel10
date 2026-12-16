@@ -27,6 +27,11 @@ from .scoring import ending_index, score, stars_for
 TICK_MS = 800
 TERMINAL_AT = 12
 INVESTIGATE_COST = 3
+COUNTER_OPS = {
+    "recon": {"name": "Counter-Scan", "cost": 20, "cd": 5, "dmg": 15, "desc": "Deteksi semua ancaman tersembunyi"},
+    "sinkhole": {"name": "Sinkhole Strike", "cost": 35, "cd": 8, "dmg": 25, "desc": "Hentikan DDoS & Scan aktif"},
+    "takedown": {"name": "C2 Takedown", "cost": 50, "cd": 10, "dmg": 40, "desc": "Serang balik server MANTIS"},
+}
 
 NEED = {"scan": "Firewall", "brute": "Rate Limiter", "ddos": "Rate Limiter dan Firewall"}
 
@@ -171,6 +176,10 @@ class GameSession:
         qs = self.content.quizzes_for(self.day)
         self.quiz = self._shuffled(self._rng.choice(qs))
         self.result: Optional[DayResult] = None
+        self.mantis_hp: int = 100
+        self.mantis_disrupted: bool = False
+        self.attack_cd: Dict[str, int] = {k: 0 for k in COUNTER_OPS}
+        self.last_attack: Optional[str] = None
         self._snapshot = self._take_snapshot()
         self.phase = "brief"
         self._emit("reset")
@@ -203,6 +212,9 @@ class GameSession:
         if self.phase != "running":
             return self.phase
         self.t += 1
+        for k in self.attack_cd:
+            if self.attack_cd[k] > 0:
+                self.attack_cd[k] -= 1
         for w in [w for w in self._schedule if w.start == self.t]:
             self._uid += 1
             ev = make_event(w.type, event_id=self._uid, ip=w.ip, target=w.target, start=self.t,
@@ -217,6 +229,8 @@ class GameSession:
                     self._block(ev, auto=True)
             if not ev.blocked and ev.hostile:
                 dmg = ev.damage(self.day, self.defenses.mitigation(ev.kind), self.modifier.dmg)
+                if self.mantis_disrupted:
+                    dmg *= 0.75
                 self.network[ev.target].take_damage(dmg)
                 self.recorder.damaged(ev, dmg)
                 self.trust = max(0.0, self.trust - ev.trust_penalty * self.modifier.tl)
@@ -282,6 +296,50 @@ class GameSession:
         self.defenses.purchase(key, self.treasury)
         self.say = f"{self.defenses[key].name} ditingkatkan."
         self._emit("buy")
+
+    def attack(self, op_key: str) -> str:
+        """Luncurkan operasi serangan balik (Attack) terhadap infrastruktur MANTIS."""
+        if self.phase != "running":
+            raise InvalidActionError("serangan balik hanya bisa diluncurkan saat hari berjalan")
+        if op_key not in COUNTER_OPS:
+            raise InvalidActionError("operasi serangan tidak dikenal")
+        if self.attack_cd.get(op_key, 0) > 0:
+            raise InvalidActionError(f"masih cooldown {self.attack_cd[op_key]}s")
+        op = COUNTER_OPS[op_key]
+        self.treasury.spend(op["cost"])
+        self.attack_cd[op_key] = op["cd"]
+        self.last_attack = op_key
+        msg = ""
+        if op_key == "recon":
+            revealed = 0
+            for ev in self._events:
+                if ev.active and not ev.detected:
+                    ev.detected = True
+                    self.recorder.detected(ev, self.t)
+                    revealed += 1
+            msg = f"Counter-Scan sukses! {revealed} trafik tersembunyi terdeteksi."
+        elif op_key == "sinkhole":
+            stopped = 0
+            for ev in list(self._events):
+                if ev.active and ev.hostile and ev.kind in ("ddos", "scan"):
+                    self._block(ev, auto=True)
+                    stopped += 1
+            msg = f"Sinkhole Strike menghentikan {stopped} serangan DDoS/Scan."
+        elif op_key == "takedown":
+            hostiles = [ev for ev in self._events if ev.active and ev.hostile]
+            if hostiles:
+                self._block(hostiles[0], auto=True)
+            msg = "C2 Takedown menghantam server komando MANTIS!"
+
+        self.mantis_hp = max(0, self.mantis_hp - op["dmg"])
+        if self.mantis_hp == 0 and not self.mantis_disrupted:
+            self.mantis_disrupted = True
+            self.treasury.add(30)
+            msg += " Server MANTIS lumpuh! (+30 credits, damage musuh -25%)"
+        self.who = "Sasha"
+        self.say = msg
+        self._emit("attack")
+        return msg
 
     def answer_quiz(self, index: int) -> bool:
         if self.quiz_answer is not None:

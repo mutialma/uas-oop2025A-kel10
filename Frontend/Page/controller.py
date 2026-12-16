@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from Backend.Controller.session import GameSession, TICK_MS
 from Frontend.exceptions import InvalidActionError, NetwatchError
+from Frontend.Layout import theme
 
 from .app import NetwatchApp
 from Frontend.Dialogs import (BriefingDialog, DebriefDialog, EndingDialog, FailDialog, HistoryDialog, LevelMenuDialog,
@@ -12,11 +13,13 @@ from Frontend.Dialogs import (BriefingDialog, DebriefDialog, EndingDialog, FailD
 class GameController:
     def __init__(self, session: GameSession, repo=None, player: str = "Tamu"):
         self.logged_out = False
+        self.switch_mode = False
         self.player = player
         self.s = session
         self.repo = repo
         self.app = NetwatchApp(session, {"go": self.go, "block": self.block, "investigate": self.investigate,
-                                         "buy": self.buy, "materi": self.show_briefing, "history": self.show_history,
+                                         "buy": self.buy, "attack": self.attack, "materi": self.show_briefing,
+                                         "history": self.show_history, "switch_mode": self.go_mode_select,
                                          "levels": self.show_levels, "logout": self.logout}, player)
         self._job = None
         self._modal = None
@@ -50,6 +53,12 @@ class GameController:
         if self._job:
             self.app.after_cancel(self._job)
         self.logged_out = True
+        self.app.destroy()
+
+    def go_mode_select(self):
+        if self._job:
+            self.app.after_cancel(self._job)
+        self.switch_mode = True
         self.app.destroy()
 
     # ---------- dialog ----------
@@ -180,3 +189,11 @@ class GameController:
 
     def buy(self, key):
         self._safe(self.s.buy, key)
+
+    def attack(self, op_key):
+        try:
+            self.s.attack(op_key)
+            theme.sound.play("attack")
+        except NetwatchError as exc:
+            self.s.say = str(exc)
+        self.refresh()

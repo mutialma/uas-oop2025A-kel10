@@ -1,0 +1,754 @@
+[
+  {
+    "id": 1,
+    "name": "Kota Arunika",
+    "topic": "Pengenalan Jaringan",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.1.11",
+    "brief": "Uji konektivitas ke gerbang utama Kota Arunika dan temukan catatan banner layanan.",
+    "lesson": "Langkah pertama simulasi CTF adalah memverifikasi apakah host target aktif menggunakan ping serta memeriksa informasi layanan dasar.",
+    "flag": "FLAG{arunika_ping_aktif_01}",
+    "steps": [
+      {
+        "goal": "Kirim 1 paket ICMP ke host target 10.10.1.11 menggunakan ping.",
+        "hint": "Gunakan perintah: ping -c 1 10.10.1.11",
+        "answer": "ping -c 1 10.10.1.11",
+        "tokens": ["ping", "10.10.1.11"],
+        "output": "64 bytes from 10.10.1.11: icmp_seq=1 ttl=64 time=1.2 ms\nHost aktif! Layanan banner tersedia di /banner.txt",
+        "why": "ping memastikan host dapat dijangkau sebelum melakukan pemeriksaan lanjutan."
+      },
+      {
+        "goal": "Baca isi banner layanan di http://10.10.1.11/banner.txt memakai curl.",
+        "hint": "Gunakan perintah: curl http://10.10.1.11/banner.txt",
+        "answer": "curl http://10.10.1.11/banner.txt",
+        "tokens": ["curl", "banner.txt"],
+        "output": "=== ARUNIKA GATEWAY ===\nStatus: ONLINE\nCaptured: FLAG{arunika_ping_aktif_01}",
+        "why": "curl mengambil respons HTTP secara langsung dari terminal."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Kota Lentera",
+    "topic": "Pengenalan Jaringan",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.1.12",
+    "brief": "Cari catatan DNS TXT tersembunyi milik domain lentera.grid untuk mendapatkan flag.",
+    "lesson": "Record DNS seperti A dan TXT sering menyimpan informasi konfigurasi domain dan verifikasi layanan.",
+    "flag": "FLAG{lentera_dns_txt_02}",
+    "steps": [
+      {
+        "goal": "Periksa alamat IP domain lentera.grid menggunakan nslookup atau dig.",
+        "hint": "Gunakan perintah: nslookup lentera.grid",
+        "answer": "nslookup lentera.grid",
+        "tokens": ["lentera.grid"],
+        "output": "Name: lentera.grid\nAddress: 10.10.1.12\nInfo: Cek record TXT pada domain ini.",
+        "why": "nslookup dan dig menerjemahkan nama domain menjadi alamat IP."
+      },
+      {
+        "goal": "Ambil record TXT domain lentera.grid memakai dig.",
+        "hint": "Gunakan perintah: dig TXT lentera.grid",
+        "answer": "dig TXT lentera.grid",
+        "tokens": ["dig", "txt", "lentera.grid"],
+        "output": "lentera.grid. 300 IN TXT \"FLAG{lentera_dns_txt_02}\"",
+        "why": "Record TXT sering menyimpan metadata atau token verifikasi publik."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Kota Pelabuhan",
+    "topic": "Pengenalan Jaringan",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.1.13",
+    "brief": "Periksa rute paket menuju Kota Pelabuhan lalu ambil berkas status pelabuhan.",
+    "lesson": "Memahami jalur routing dan endpoint HTTP membantu memetakan topologi jaringan.",
+    "flag": "FLAG{pelabuhan_route_03}",
+    "steps": [
+      {
+        "goal": "Lacak rute menuju 10.10.1.13 dengan traceroute.",
+        "hint": "Gunakan perintah: traceroute 10.10.1.13",
+        "answer": "traceroute 10.10.1.13",
+        "tokens": ["traceroute", "10.10.1.13"],
+        "output": "1 10.10.0.1 (0.4 ms)\n2 10.10.1.13 (1.8 ms) [port 8080 terbuka]",
+        "why": "traceroute menampilkan hop jaringan hingga mencapai tujuan."
+      },
+      {
+        "goal": "Ambil status dari http://10.10.1.13:8080/status dengan curl.",
+        "hint": "Gunakan perintah: curl http://10.10.1.13:8080/status",
+        "answer": "curl http://10.10.1.13:8080/status",
+        "tokens": ["curl", "8080/status"],
+        "output": "{\"city\":\"Pelabuhan\",\"flag\":\"FLAG{pelabuhan_route_03}\"}",
+        "why": "Layanan web tidak selalu berjalan di port 80; port alternatif seperti 8080 juga umum dipakai."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Kota Pasar",
+    "topic": "Inspeksi Web & HTTP",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.2.14",
+    "brief": "Server web Kota Pasar menyimpan flag di dalam HTTP response header.",
+    "lesson": "HTTP header menyimpan metadata server seperti Server, Content-Type, hingga header kustom X-*.",
+    "flag": "FLAG{pasar_http_header_04}",
+    "steps": [
+      {
+        "goal": "Tampilkan hanya HTTP header dari http://10.10.2.14 menggunakan curl -I.",
+        "hint": "Gunakan perintah: curl -I http://10.10.2.14",
+        "answer": "curl -I http://10.10.2.14",
+        "tokens": ["curl", "-i", "10.10.2.14"],
+        "output": "HTTP/1.1 200 OK\nServer: PasarWeb/1.2\nX-City-Flag: FLAG{pasar_http_header_04}",
+        "why": "Opsi -I pada curl mengirimkan request HEAD untuk melihat header tanpa mengunduh body."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Kota Niaga",
+    "topic": "Inspeksi Web & HTTP",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.2.15",
+    "brief": "Periksa berkas robots.txt pada portal Kota Niaga untuk menemukan direktori tersembunyi.",
+    "lesson": "robots.txt memberi tahu mesin pencari halaman apa yang tidak diindeks, namun tetap dapat dibaca publik.",
+    "flag": "FLAG{niaga_robots_secret_05}",
+    "steps": [
+      {
+        "goal": "Baca http://10.10.2.15/robots.txt menggunakan curl.",
+        "hint": "Gunakan perintah: curl http://10.10.2.15/robots.txt",
+        "answer": "curl http://10.10.2.15/robots.txt",
+        "tokens": ["curl", "robots.txt"],
+        "output": "User-agent: *\nDisallow: /arsip-rahasia/flag.txt",
+        "why": "Memeriksa robots.txt adalah teknik dasar audit web."
+      },
+      {
+        "goal": "Ambil isi /arsip-rahasia/flag.txt dari 10.10.2.15 menggunakan curl.",
+        "hint": "Gunakan perintah: curl http://10.10.2.15/arsip-rahasia/flag.txt",
+        "answer": "curl http://10.10.2.15/arsip-rahasia/flag.txt",
+        "tokens": ["curl", "arsip-rahasia/flag.txt"],
+        "output": "FLAG{niaga_robots_secret_05}",
+        "why": "Menyembunyikan path di robots.txt bukan pengganti kontrol akses autentikasi."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Kota Katalog",
+    "topic": "Inspeksi Web & HTTP",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.2.16",
+    "brief": "Cari komentar HTML yang tertinggal di halaman utama Kota Katalog.",
+    "lesson": "Komentar pengembang di kode sumber HTML sering secara tidak sengaja membocorkan catatan penting.",
+    "flag": "FLAG{katalog_html_comment_06}",
+    "steps": [
+      {
+        "goal": "Ambil halaman http://10.10.2.16 dan cari kata FLAG menggunakan grep.",
+        "hint": "Gunakan perintah: curl -s http://10.10.2.16 | grep FLAG",
+        "answer": "curl -s http://10.10.2.16 | grep FLAG",
+        "tokens": ["curl", "grep", "flag"],
+        "output": "<!-- debug note: FLAG{katalog_html_comment_06} -->",
+        "why": "Menggabungkan curl dan grep mempercepat pencarian pola dalam sumber HTML."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Kota Arsip",
+    "topic": "Eksplorasi Berkas Linux",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.3.17",
+    "brief": "Sebuah berkas tersembunyi (dotfile) berisi flag tersimpan di direktori kerja Kota Arsip.",
+    "lesson": "Di Linux, berkas yang diawali tanda titik (.) tidak tampil dengan perintah ls biasa.",
+    "flag": "FLAG{arsip_dotfile_07}",
+    "steps": [
+      {
+        "goal": "Tampilkan semua berkas termasuk yang tersembunyi dengan ls -la.",
+        "hint": "Gunakan perintah: ls -la",
+        "answer": "ls -la",
+        "tokens": ["ls", "-la"],
+        "output": "drwxr-xr-x 2 ctf ctf 4096 .\n-rw-r--r-- 1 ctf ctf   24 .rahasia_kota",
+        "why": "Opsi -a menampilkan berkas tersembunyi dan -l menampilkan detail izin."
+      },
+      {
+        "goal": "Baca isi berkas .rahasia_kota menggunakan cat.",
+        "hint": "Gunakan perintah: cat .rahasia_kota",
+        "answer": "cat .rahasia_kota",
+        "tokens": ["cat", ".rahasia_kota"],
+        "output": "FLAG{arsip_dotfile_07}",
+        "why": "cat mencetak seluruh isi berkas teks ke terminal."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Kota Pustaka",
+    "topic": "Eksplorasi Berkas Linux",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.3.18",
+    "brief": "Temukan lokasi berkas bernama flag.txt di dalam tumpukan folder /srv/pustaka.",
+    "lesson": "Perintah find memudahkan pencarian berkas secara rekursif berdasarkan nama atau ukuran.",
+    "flag": "FLAG{pustaka_find_file_08}",
+    "steps": [
+      {
+        "goal": "Cari berkas bernama flag.txt di direktori /srv/pustaka memakai find.",
+        "hint": "Gunakan perintah: find /srv/pustaka -name flag.txt",
+        "answer": "find /srv/pustaka -name flag.txt",
+        "tokens": ["find", "pustaka", "flag.txt"],
+        "output": "/srv/pustaka/rak4/lama/flag.txt",
+        "why": "find menelusuri seluruh subdirektori secara otomatis."
+      },
+      {
+        "goal": "Baca isi /srv/pustaka/rak4/lama/flag.txt dengan cat.",
+        "hint": "Gunakan perintah: cat /srv/pustaka/rak4/lama/flag.txt",
+        "answer": "cat /srv/pustaka/rak4/lama/flag.txt",
+        "tokens": ["cat", "flag.txt"],
+        "output": "FLAG{pustaka_find_file_08}",
+        "why": "Setelah path ditemukan, baca berkas langsung memakai path lengkapnya."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Kota Gudang",
+    "topic": "Eksplorasi Berkas Linux",
+    "difficulty": "Mudah",
+    "target_ip": "10.10.3.19",
+    "brief": "Ratusan berkas catatan ada di /var/gudang; cari yang memuat teks FLAG{ secara rekursif.",
+    "lesson": "grep -rn dapat mencari isi teks di seluruh berkas dalam suatu direktori sekaligus.",
+    "flag": "FLAG{gudang_grep_rekursif_09}",
+    "steps": [
+      {
+        "goal": "Cari teks FLAG{ di seluruh direktori /var/gudang memakai grep -rn.",
+        "hint": "Gunakan perintah: grep -rn \"FLAG{\" /var/gudang",
+        "answer": "grep -rn \"FLAG{\" /var/gudang",
+        "tokens": ["grep", "flag", "gudang"],
+        "output": "/var/gudang/peti_09.txt:14:kode=FLAG{gudang_grep_rekursif_09}",
+        "why": "Opsi -r mencari secara rekursif dan -n menampilkan nomor baris."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Kota Log",
+    "topic": "Analisis Log & Forensik",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.4.20",
+    "brief": "Periksa log akses server /var/log/access.log untuk menemukan request yang membawa flag.",
+    "lesson": "Log server mencatat setiap request masuk beserta status HTTP dan parameter URL.",
+    "flag": "FLAG{log_forensik_akses_10}",
+    "steps": [
+      {
+        "goal": "Tampilkan 20 baris terakhir /var/log/access.log menggunakan tail.",
+        "hint": "Gunakan perintah: tail -n 20 /var/log/access.log",
+        "answer": "tail -n 20 /var/log/access.log",
+        "tokens": ["tail", "access.log"],
+        "output": "10.10.4.20 GET /api/token?note=FLAG{log_forensik_akses_10} 200 OK",
+        "why": "tail membaca entri terbaru pada berkas log yang berukuran besar."
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Kota Sinyal",
+    "topic": "Analisis Log & Forensik",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.4.21",
+    "brief": "Saring baris berstatus ERROR di /var/log/sinyal.log lalu ambil kolom ke-5 yang berisi flag.",
+    "lesson": "Kombinasi grep dan awk sangat efektif untuk mengekstrak kolom tertentu dari log terstruktur.",
+    "flag": "FLAG{sinyal_awk_kolom_11}",
+    "steps": [
+      {
+        "goal": "Cari baris ERROR pada /var/log/sinyal.log memakai grep.",
+        "hint": "Gunakan perintah: grep ERROR /var/log/sinyal.log",
+        "answer": "grep ERROR /var/log/sinyal.log",
+        "tokens": ["grep", "error", "sinyal.log"],
+        "output": "2026-12-16 09:11 ERROR node7 FLAG{sinyal_awk_kolom_11}",
+        "why": "Menyaring kata kunci ERROR mempersempit ribuan baris log menjadi beberapa baris penting."
+      },
+      {
+        "goal": "Ekstrak kolom ke-5 dari baris ERROR menggunakan awk.",
+        "hint": "Gunakan perintah: grep ERROR /var/log/sinyal.log | awk '{print $5}'",
+        "answer": "grep ERROR /var/log/sinyal.log | awk '{print $5}'",
+        "tokens": ["awk", "$5"],
+        "output": "FLAG{sinyal_awk_kolom_11}",
+        "why": "awk memisahkan baris berdasarkan spasi dan mengambil kolom sesuai indeksnya."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Kota Stasiun",
+    "topic": "Analisis Log & Forensik",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.4.22",
+    "brief": "Hitung IP yang paling sering muncul di /var/log/stasiun.log untuk menemukan sumber anomali dan flagnya.",
+    "lesson": "Pipeline sort | uniq -c membantu mengidentifikasi entri yang berulang paling sering dalam log.",
+    "flag": "FLAG{stasiun_uniq_count_12}",
+    "steps": [
+      {
+        "goal": "Urutkan dan hitung frekuensi baris unik pada /var/log/stasiun.log memakai sort dan uniq -c.",
+        "hint": "Gunakan perintah: sort /var/log/stasiun.log | uniq -c",
+        "answer": "sort /var/log/stasiun.log | uniq -c",
+        "tokens": ["sort", "uniq", "stasiun.log"],
+        "output": "    1 10.10.4.22 OK\n   98 10.10.4.99 ANOMALY_KEY=FLAG{stasiun_uniq_count_12}",
+        "why": "uniq -c membutuhkan input terurut dari sort agar bisa menghitung frekuensi kemunculan."
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Kota Sandi",
+    "topic": "Encoding & Dekode Data",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.5.23",
+    "brief": "Pesan berformat Base64 tersimpan di /opt/sandi.b64. Dekode untuk membuka flag.",
+    "lesson": "Base64 bukan enkripsi melainkan encoding teks; siapa saja dapat mendekodenya dengan base64 -d.",
+    "flag": "FLAG{sandi_base64_decode_13}",
+    "steps": [
+      {
+        "goal": "Dekode berkas /opt/sandi.b64 menggunakan base64 -d.",
+        "hint": "Gunakan perintah: base64 -d /opt/sandi.b64",
+        "answer": "base64 -d /opt/sandi.b64",
+        "tokens": ["base64", "-d", "sandi.b64"],
+        "output": "FLAG{sandi_base64_decode_13}",
+        "why": "base64 -d mengubah representasi Base64 kembali ke teks asli."
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Kota Kode",
+    "topic": "Encoding & Dekode Data",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.5.24",
+    "brief": "Teks di /opt/rot13.txt disamarkan dengan sandi geser ROT13.",
+    "lesson": "ROT13 menggeser setiap huruf alfabet sebanyak 13 posisi; perintah tr dapat membalikkannya seketika.",
+    "flag": "FLAG{kode_rot13_terbuka_14}",
+    "steps": [
+      {
+        "goal": "Baca isi /opt/rot13.txt memakai cat.",
+        "hint": "Gunakan perintah: cat /opt/rot13.txt",
+        "answer": "cat /opt/rot13.txt",
+        "tokens": ["cat", "rot13.txt"],
+        "output": "SYNT{xbqr_ebg13_greohxn_14}",
+        "why": "Ciri khas ROT13 pada CTF adalah awalan SYNT{ yang merupakan hasil geser dari FLAG{."
+      },
+      {
+        "goal": "Terjemahkan ROT13 dari /opt/rot13.txt menggunakan tr.",
+        "hint": "Gunakan perintah: cat /opt/rot13.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'",
+        "answer": "cat /opt/rot13.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'",
+        "tokens": ["tr", "rot13.txt"],
+        "output": "FLAG{kode_rot13_terbuka_14}",
+        "why": "Perintah tr memetakan setiap karakter ke pasangan gesernya."
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Kota Pesan",
+    "topic": "Encoding & Dekode Data",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.5.25",
+    "brief": "Flag di /opt/pesan.hex disimpan dalam bentuk heksadesimal.",
+    "lesson": "Konversi hex ke ASCII sering muncul saat memeriksa dump memori atau payload protokol.",
+    "flag": "FLAG{pesan_hex_ascii_15}",
+    "steps": [
+      {
+        "goal": "Ubah isi heksadesimal /opt/pesan.hex menjadi teks memakai xxd -r -p.",
+        "hint": "Gunakan perintah: xxd -r -p /opt/pesan.hex",
+        "answer": "xxd -r -p /opt/pesan.hex",
+        "tokens": ["xxd", "-r", "pesan.hex"],
+        "output": "FLAG{pesan_hex_ascii_15}",
+        "why": "xxd -r -p membalikkan string hex polos menjadi byte ASCII asli."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Kota Gerbang",
+    "topic": "Audit Port & Layanan",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.6.26",
+    "brief": "Identifikasi port layanan yang sedang listening di Kota Gerbang, lalu hubungi endpoint internalnya.",
+    "lesson": "Audit port lokal dengan ss -tuln menunjukkan layanan apa saja yang aktif menerima koneksi.",
+    "flag": "FLAG{gerbang_port_9090_16}",
+    "steps": [
+      {
+        "goal": "Periksa semua port TCP/UDP yang listening memakai ss -tuln.",
+        "hint": "Gunakan perintah: ss -tuln",
+        "answer": "ss -tuln",
+        "tokens": ["ss", "-tuln"],
+        "output": "LISTEN 0 128 0.0.0.0:22\nLISTEN 0 128 0.0.0.0:9090",
+        "why": "ss -tuln menampilkan socket TCP/UDP aktif dalam format numerik."
+      },
+      {
+        "goal": "Ambil respons dari http://10.10.6.26:9090/info memakai curl.",
+        "hint": "Gunakan perintah: curl http://10.10.6.26:9090/info",
+        "answer": "curl http://10.10.6.26:9090/info",
+        "tokens": ["curl", "9090/info"],
+        "output": "Service: Gerbang-Metrics | FLAG{gerbang_port_9090_16}",
+        "why": "Port layanan internal yang terbuka sering mengekspos informasi diagnostik."
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Kota Server",
+    "topic": "Audit Port & Layanan",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.6.27",
+    "brief": "Sebuah proses berjalan membawa argumen token rahasia di daftar proses sistem.",
+    "lesson": "Menaruh rahasia langsung di argumen command line berbahaya karena terlihat di ps aux.",
+    "flag": "FLAG{server_ps_argumen_17}",
+    "steps": [
+      {
+        "goal": "Tampilkan seluruh proses aktif menggunakan ps aux.",
+        "hint": "Gunakan perintah: ps aux",
+        "answer": "ps aux",
+        "tokens": ["ps", "aux"],
+        "output": "svc 1402 0.1 0.4 /usr/bin/worker --token=FLAG{server_ps_argumen_17}",
+        "why": "ps aux menampilkan argumen proses yang seharusnya tidak memuat kredensial atau token."
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Kota Jembatan",
+    "topic": "Audit Port & Layanan",
+    "difficulty": "Menengah",
+    "target_ip": "10.10.6.28",
+    "brief": "Periksa tabel routing dan koneksi aktif untuk menemukan layanan jembatan tersembunyi.",
+    "lesson": "Memeriksa konfigurasi antarmuka dan koneksi membantu mendeteksi layanan yang berjalan di subnet lain.",
+    "flag": "FLAG{jembatan_subnet_18}",
+    "steps": [
+      {
+        "goal": "Lihat tabel routing sistem dengan ip route.",
+        "hint": "Gunakan perintah: ip route",
+        "answer": "ip route",
+        "tokens": ["ip", "route"],
+        "output": "default via 10.10.6.1 dev eth0\n10.10.99.0/24 via 10.10.6.28 dev eth0",
+        "why": "ip route memperlihatkan rute jaringan dan subnet internal yang terhubung."
+      },
+      {
+        "goal": "Hubungi http://10.10.99.10/flag memakai curl.",
+        "hint": "Gunakan perintah: curl http://10.10.99.10/flag",
+        "answer": "curl http://10.10.99.10/flag",
+        "tokens": ["curl", "10.10.99.10/flag"],
+        "output": "FLAG{jembatan_subnet_18}",
+        "why": "Subnet internal yang dapat dijangkau melalui gateway perlu dilindungi firewall."
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Kota Brankas",
+    "topic": "Hash & Integritas Data",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.7.29",
+    "brief": "Verifikasi integritas berkas /vault/brankas.txt dengan SHA-256 untuk membuka catatan flag.",
+    "lesson": "Fungsi hash SHA-256 menghasilkan sidik jari unik untuk memastikan berkas tidak berubah.",
+    "flag": "FLAG{brankas_sha256_valid_19}",
+    "steps": [
+      {
+        "goal": "Hitung checksum SHA-256 dari /vault/brankas.txt memakai sha256sum.",
+        "hint": "Gunakan perintah: sha256sum /vault/brankas.txt",
+        "answer": "sha256sum /vault/brankas.txt",
+        "tokens": ["sha256sum", "brankas.txt"],
+        "output": "a94a8fe5ccb19ba61c4c0873d391e987  /vault/brankas.txt\nChecksum cocok! Kunci brankas terbuka: FLAG{brankas_sha256_valid_19}",
+        "why": "sha256sum dipakai luas untuk memverifikasi keaslian paket dan berkas."
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Kota Segel",
+    "topic": "Hash & Integritas Data",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.7.30",
+    "brief": "Bandingkan dua versi berkas konfigurasi untuk menemukan baris flag yang disisipkan.",
+    "lesson": "Perintah diff membandingkan dua berkas baris demi baris dan menyorot perbedaannya.",
+    "flag": "FLAG{segel_diff_perubahan_20}",
+    "steps": [
+      {
+        "goal": "Bandingkan /etc/segel_lama.conf dan /etc/segel_baru.conf menggunakan diff.",
+        "hint": "Gunakan perintah: diff /etc/segel_lama.conf /etc/segel_baru.conf",
+        "answer": "diff /etc/segel_lama.conf /etc/segel_baru.conf",
+        "tokens": ["diff", "segel_lama.conf", "segel_baru.conf"],
+        "output": "12c12\n< mode=standar\n---\n> mode=audit # FLAG{segel_diff_perubahan_20}",
+        "why": "diff sangat berguna dalam audit perubahan konfigurasi sistem."
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Kota Verifikasi",
+    "topic": "Hash & Integritas Data",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.7.31",
+    "brief": "Periksa daftar checksum di /opt/checksums.sha256 untuk menemukan berkas yang dimodifikasi.",
+    "lesson": "sha256sum -c memverifikasi banyak berkas sekaligus terhadap daftar hash referensi.",
+    "flag": "FLAG{verifikasi_checksum_21}",
+    "steps": [
+      {
+        "goal": "Jalankan pengecekan massal pada /opt/checksums.sha256 memakai sha256sum -c.",
+        "hint": "Gunakan perintah: sha256sum -c /opt/checksums.sha256",
+        "answer": "sha256sum -c /opt/checksums.sha256",
+        "tokens": ["sha256sum", "-c", "checksums.sha256"],
+        "output": "modul_a.txt: OK\nmodul_b.txt: FAILED (berkas dimodifikasi!)",
+        "why": "Opsi -c langsung menandai berkas mana yang integritasnya rusak."
+      },
+      {
+        "goal": "Baca isi modul_b.txt menggunakan cat untuk menemukan flag yang disisipkan.",
+        "hint": "Gunakan perintah: cat modul_b.txt",
+        "answer": "cat modul_b.txt",
+        "tokens": ["cat", "modul_b.txt"],
+        "output": "Audit note: FLAG{verifikasi_checksum_21}",
+        "why": "Memeriksa berkas yang gagal verifikasi mengungkap perubahan tidak sah."
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Kota Izin",
+    "topic": "Audit Konfigurasi & Izin Berkas",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.8.32",
+    "brief": "Audit izin berkas di /srv/izin untuk menemukan berkas yang terlalu terbuka (world-readable).",
+    "lesson": "Izin berkas 644/777 pada berkas rahasia memungkinkan pengguna lain membacanya tanpa izin khusus.",
+    "flag": "FLAG{izin_perm_terbuka_22}",
+    "steps": [
+      {
+        "goal": "Periksa detail izin berkas di /srv/izin memakai ls -l /srv/izin.",
+        "hint": "Gunakan perintah: ls -l /srv/izin",
+        "answer": "ls -l /srv/izin",
+        "tokens": ["ls", "-l", "izin"],
+        "output": "-rw------- 1 root root 40 rahasia_root.txt\n-rw-r--r-- 1 root root 28 backup_key.txt",
+        "why": "Izin -rw-r--r-- berarti semua pengguna lokal dapat membaca berkas tersebut."
+      },
+      {
+        "goal": "Baca isi /srv/izin/backup_key.txt memakai cat.",
+        "hint": "Gunakan perintah: cat /srv/izin/backup_key.txt",
+        "answer": "cat /srv/izin/backup_key.txt",
+        "tokens": ["cat", "backup_key.txt"],
+        "output": "FLAG{izin_perm_terbuka_22}",
+        "why": "Berkas sensitif seharusnya diberi izin ketat seperti chmod 600."
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Kota Akses",
+    "topic": "Audit Konfigurasi & Izin Berkas",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.8.33",
+    "brief": "Kunci rahasia aplikasi Kota Akses tersimpan di variabel lingkungan (environment variable).",
+    "lesson": "Environment variable praktis untuk konfigurasi, tetapi dapat dibaca oleh proses pada sesi yang sama.",
+    "flag": "FLAG{akses_env_var_23}",
+    "steps": [
+      {
+        "goal": "Tampilkan variabel lingkungan dan saring kata FLAG memakai env | grep FLAG.",
+        "hint": "Gunakan perintah: env | grep FLAG",
+        "answer": "env | grep FLAG",
+        "tokens": ["env", "grep", "flag"],
+        "output": "APP_CITY_FLAG=FLAG{akses_env_var_23}",
+        "why": "env mencetak seluruh variabel lingkungan yang aktif di shell."
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Kota Kunci",
+    "topic": "Audit Konfigurasi & Izin Berkas",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.8.34",
+    "brief": "Periksa jadwal tugas otomatis (cron) sistem untuk menemukan skrip yang memuat flag.",
+    "lesson": "Tugas cron di /etc/crontab sering menjalankan skrip pemeliharaan yang lokasinya penting diaudit.",
+    "flag": "FLAG{kunci_crontab_audit_24}",
+    "steps": [
+      {
+        "goal": "Baca isi /etc/crontab menggunakan cat.",
+        "hint": "Gunakan perintah: cat /etc/crontab",
+        "answer": "cat /etc/crontab",
+        "tokens": ["cat", "crontab"],
+        "output": "*/5 * * * * root /usr/local/bin/cek_kunci.sh",
+        "why": "Audit /etc/crontab memperlihatkan skrip apa saja yang dijalankan terjadwal."
+      },
+      {
+        "goal": "Periksa isi /usr/local/bin/cek_kunci.sh dengan cat.",
+        "hint": "Gunakan perintah: cat /usr/local/bin/cek_kunci.sh",
+        "answer": "cat /usr/local/bin/cek_kunci.sh",
+        "tokens": ["cat", "cek_kunci.sh"],
+        "output": "#!/bin/sh\necho \"FLAG{kunci_crontab_audit_24}\"",
+        "why": "Skrip terjadwal tidak boleh menyimpan rahasia secara polos."
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Kota Kabel",
+    "topic": "Analisis Paket & Biner",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.9.35",
+    "brief": "Ekstrak teks terbaca dari berkas biner /opt/kabel.bin untuk menemukan flag.",
+    "lesson": "Perintah strings menyaring karakter ASCII yang dapat dibaca dari berkas biner atau dump.",
+    "flag": "FLAG{kabel_strings_biner_25}",
+    "steps": [
+      {
+        "goal": "Cari teks FLAG di dalam /opt/kabel.bin memakai strings dan grep.",
+        "hint": "Gunakan perintah: strings /opt/kabel.bin | grep FLAG",
+        "answer": "strings /opt/kabel.bin | grep FLAG",
+        "tokens": ["strings", "kabel.bin", "flag"],
+        "output": "FLAG{kabel_strings_biner_25}",
+        "why": "String statis yang ditanam langsung dalam biner mudah ditemukan dengan strings."
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Kota Radar",
+    "topic": "Analisis Paket & Biner",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.9.36",
+    "brief": "Berkas /opt/radar.dat tidak memiliki ekstensi jelas; identifikasi tipenya lalu ekstrak isinya.",
+    "lesson": "Perintah file membaca magic bytes untuk mengenali jenis berkas asli (misalnya arsip gzip/tar).",
+    "flag": "FLAG{radar_magic_bytes_26}",
+    "steps": [
+      {
+        "goal": "Identifikasi tipe asli /opt/radar.dat menggunakan perintah file.",
+        "hint": "Gunakan perintah: file /opt/radar.dat",
+        "answer": "file /opt/radar.dat",
+        "tokens": ["file", "radar.dat"],
+        "output": "/opt/radar.dat: gzip compressed data, original name: radar_flag.txt",
+        "why": "Ekstensi berkas bisa menipu; perintah file memeriksa header biner sebenarnya."
+      },
+      {
+        "goal": "Tampilkan isi arsip gzip /opt/radar.dat memakai zcat atau gzip -dc.",
+        "hint": "Gunakan perintah: zcat /opt/radar.dat",
+        "answer": "zcat /opt/radar.dat",
+        "tokens": ["radar.dat"],
+        "output": "FLAG{radar_magic_bytes_26}",
+        "why": "zcat langsung membaca isi berkas terkompresi gzip ke stdout."
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Kota Satelit",
+    "topic": "Analisis Paket & Biner",
+    "difficulty": "Sulit",
+    "target_ip": "10.10.9.37",
+    "brief": "Tangkap dan analisis rekaman paket /var/capture/satelit.pcap untuk menemukan transmisi flag.",
+    "lesson": "Lalu lintas tanpa enkripsi (plaintext) dapat dibaca langsung dari rekaman paket jaringan.",
+    "flag": "FLAG{satelit_pcap_plaintext_27}",
+    "steps": [
+      {
+        "goal": "Cari string FLAG di dalam /var/capture/satelit.pcap memakai strings dan grep.",
+        "hint": "Gunakan perintah: strings /var/capture/satelit.pcap | grep FLAG",
+        "answer": "strings /var/capture/satelit.pcap | grep FLAG",
+        "tokens": ["strings", "satelit.pcap", "flag"],
+        "output": "TX-TELEMETRY: FLAG{satelit_pcap_plaintext_27}",
+        "why": "Tanpa TLS/enkripsi, payload jaringan mudah dibaca dari hasil tangkapan paket."
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Kota Benteng",
+    "topic": "Tantangan CTF Gabungan",
+    "difficulty": "Ahli",
+    "target_ip": "10.10.10.38",
+    "brief": "Operasi 3 tahap: cek header web Kota Benteng, temukan berkas arsip tersembunyi, lalu dekode Base64.",
+    "lesson": "Tantangan CTF tingkat lanjut memadukan inspeksi web, pencarian berkas, dan dekode data.",
+    "flag": "FLAG{benteng_multi_stage_28}",
+    "steps": [
+      {
+        "goal": "Periksa HTTP header http://10.10.10.38 memakai curl -I.",
+        "hint": "Gunakan perintah: curl -I http://10.10.10.38",
+        "answer": "curl -I http://10.10.10.38",
+        "tokens": ["curl", "-i", "10.10.10.38"],
+        "output": "HTTP/1.1 200 OK\nX-Backup-Path: /backup/token.b64",
+        "why": "Header kustom sering memberi petunjuk lokasi endpoint berikutnya."
+      },
+      {
+        "goal": "Ambil dan dekode /backup/token.b64 dari 10.10.10.38 memakai curl dan base64 -d.",
+        "hint": "Gunakan perintah: curl -s http://10.10.10.38/backup/token.b64 | base64 -d",
+        "answer": "curl -s http://10.10.10.38/backup/token.b64 | base64 -d",
+        "tokens": ["curl", "token.b64", "base64"],
+        "output": "FLAG{benteng_multi_stage_28}",
+        "why": "Pipeline Unix memungkinkan pengambilan dan dekode data dalam satu langkah."
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Kota Citadel",
+    "topic": "Tantangan CTF Gabungan",
+    "difficulty": "Ahli",
+    "target_ip": "10.10.10.39",
+    "brief": "Audit layanan internal Citadel, lacak log anomali, dan balikkan data heksadesimal untuk merebut flag.",
+    "lesson": "Menggabungkan audit jaringan, forensik log, dan konversi data adalah inti investigasi keamanan.",
+    "flag": "FLAG{citadel_master_audit_29}",
+    "steps": [
+      {
+        "goal": "Cari port listening di Citadel menggunakan ss -tuln.",
+        "hint": "Gunakan perintah: ss -tuln",
+        "answer": "ss -tuln",
+        "tokens": ["ss", "-tuln"],
+        "output": "LISTEN 0 128 0.0.0.0:8443\nLog layanan tercatat di /var/log/citadel.log",
+        "why": "Memetakan layanan aktif membantu menentukan berkas log yang relevan."
+      },
+      {
+        "goal": "Cari baris HEX_FLAG pada /var/log/citadel.log menggunakan grep.",
+        "hint": "Gunakan perintah: grep HEX_FLAG /var/log/citadel.log",
+        "answer": "grep HEX_FLAG /var/log/citadel.log",
+        "tokens": ["grep", "citadel.log"],
+        "output": "HEX_FLAG=464c41477b6369746164656c5f6d61737465725f61756469745f32397d -> /opt/citadel.hex",
+        "why": "grep menyaring entri kunci dari ribuan baris log."
+      },
+      {
+        "goal": "Dekode /opt/citadel.hex dengan xxd -r -p.",
+        "hint": "Gunakan perintah: xxd -r -p /opt/citadel.hex",
+        "answer": "xxd -r -p /opt/citadel.hex",
+        "tokens": ["xxd", "-r", "citadel.hex"],
+        "output": "FLAG{citadel_master_audit_29}",
+        "why": "Konversi hex ke teks membuka flag akhir Kota Citadel."
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Kota Blackout",
+    "topic": "Tantangan CTF Gabungan",
+    "difficulty": "Ahli",
+    "target_ip": "10.10.10.40",
+    "brief": "Kota terakhir! Selesaikan rangkaian inspeksi DNS, biner, dan dekode untuk merebut Master Flag.",
+    "lesson": "Penguasaan dasar jaringan, Linux, forensik, dan encoding memungkinkan Anda menuntaskan misi CTF kompleks.",
+    "flag": "FLAG{blackout_grand_champion_30}",
+    "steps": [
+      {
+        "goal": "Periksa record TXT domain blackout.grid memakai dig.",
+        "hint": "Gunakan perintah: dig TXT blackout.grid",
+        "answer": "dig TXT blackout.grid",
+        "tokens": ["dig", "txt", "blackout.grid"],
+        "output": "blackout.grid. 60 IN TXT \"vault=/opt/blackout.bin\"",
+        "why": "Petunjuk awal tersimpan di catatan DNS TXT."
+      },
+      {
+        "goal": "Ekstrak teks terkode dari /opt/blackout.bin menggunakan strings.",
+        "hint": "Gunakan perintah: strings /opt/blackout.bin | grep B64",
+        "answer": "strings /opt/blackout.bin | grep B64",
+        "tokens": ["strings", "blackout.bin"],
+        "output": "B64_MASTER=RkxBR3tibGFja291dF9ncmFuZF9jaGFtcGlvbl8zMH0= (tersimpan di /opt/master.b64)",
+        "why": "strings menemukan data Base64 yang tertanam di dalam berkas biner."
+      },
+      {
+        "goal": "Dekode /opt/master.b64 memakai base64 -d untuk mendapatkan Master Flag.",
+        "hint": "Gunakan perintah: base64 -d /opt/master.b64",
+        "answer": "base64 -d /opt/master.b64",
+        "tokens": ["base64", "-d", "master.b64"],
+        "output": "=== MISI AKHIR SELESAI ===\nMASTER FLAG: FLAG{blackout_grand_champion_30}",
+        "why": "Selamat! Anda telah menaklukkan seluruh 30 kota dalam Mode Attack CTF."
+      }
+    ]
+  }
+]

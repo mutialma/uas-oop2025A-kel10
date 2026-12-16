@@ -15,6 +15,7 @@ class HudPanel(ctk.CTkFrame):
             border_color=theme.LINE,
         )
         self._s = session
+        self._sig = None
         brand = ctk.CTkFrame(
             self,
             fg_color=theme.FIELD_BG,
@@ -65,9 +66,15 @@ class HudPanel(ctk.CTkFrame):
 
     def refresh(self):
         s = self._s
+        up = s.uptime
+        tr = round(s.trust)
+        sc = s.score
+        sig = (s.day, s.chapter.name, s.treasury.balance, up, tr, sc)
+        if sig == self._sig:
+            return
+        self._sig = sig
         self._chap.configure(text=f"{s.chapter.name} · {s.day}/{DAYS}")
         self._cr.configure(text=str(s.treasury.balance))
-        up = s.uptime
         self._up.configure(text=f"{up}%")
         self._upb.set(max(0.0, min(1.0, up / 100.0)))
         if up >= 80:
@@ -78,6 +85,6 @@ class HudPanel(ctk.CTkFrame):
             label, col = "Uptime · SLA dilanggar", theme.BAD
         self._up_title.configure(text=label)
         self._upb.configure(progress_color=col)
-        self._tr.configure(text=f"{round(s.trust)}%")
+        self._tr.configure(text=f"{tr}%")
         self._trb.set(max(0.0, min(1.0, s.trust / 100.0)))
-        self._sc.configure(text=str(s.score))
+        self._sc.configure(text=str(sc))

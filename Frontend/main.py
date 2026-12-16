@@ -12,8 +12,10 @@ from Backend.auth import AuthService, PostgresAccountStore
 from Backend.Database.data.content_repository import ContentRepository
 from Backend.Database.data.repository import JsonSaveRepository, MemorySaveRepository, SqliteSaveRepository
 from Backend.Controller.session import GameSession
+from Frontend.Page.attack_app import AttackApp
 from Frontend.Page.controller import GameController
 from Frontend.Page.login_window import LoginWindow
+from Frontend.Page.mode_select import ModeSelectWindow
 
 
 def main():
@@ -59,12 +61,47 @@ def main():
             udir.mkdir(exist_ok=True)
             repo = SqliteSaveRepository(udir / f"{account.save_name}.db") if a.sqlite else JsonSaveRepository(udir / f"{account.save_name}.json")
 
-        ctl = GameController(GameSession(content, repo), repo, shown)
-        ctl.run()
-        if not ctl.logged_out:
+        exit_app = False
+        while True:
+            mode_win = ModeSelectWindow(
+                player=shown,
+                defend_stars=sum(repo.best_stars().values()),
+                attack_flags=len(repo.load_attack_flags()),
+            )
+            mode_win.mainloop()
+            if mode_win.logged_out:
+                if session_file.exists():
+                    session_file.unlink()
+                break
+            if mode_win.selected_mode is None:
+                exit_app = True
+                break
+
+            if mode_win.selected_mode == "attack":
+                atk = AttackApp(repo=repo, player=shown)
+                atk.mainloop()
+                if atk.switch_mode:
+                    continue
+                if atk.logged_out:
+                    if session_file.exists():
+                        session_file.unlink()
+                    break
+                exit_app = True
+                break
+
+            ctl = GameController(GameSession(content, repo), repo, shown)
+            ctl.run()
+            if ctl.switch_mode:
+                continue
+            if ctl.logged_out:
+                if session_file.exists():
+                    session_file.unlink()
+                break
+            exit_app = True
             break
-        if session_file.exists():
-            session_file.unlink()
+
+        if exit_app:
+            break
 
 
 if __name__ == "__main__":

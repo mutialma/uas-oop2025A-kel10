@@ -2,14 +2,23 @@
 import customtkinter as ctk
 
 from Frontend.Layout import theme
+from Frontend.Layout.character import CharacterBanner
 from .base import ModalDialog
 
 
 class TerminalDialog(ModalDialog):
     def __init__(self, parent, session, term, on_done):
-        super().__init__(parent, "Misi Terminal", 700, 560)
+        super().__init__(parent, "Misi Terminal", 720, 620)
+        theme.sound.play("terminal")
         self._s, self._term, self._done = session, term, on_done
         self.heading(f"Misi Terminal: {term.mission.title}")
+        self._banner = CharacterBanner(
+            self.content_parent,
+            "Sasha",
+            f"Akses darurat terbuka! Jalankan command Linux untuk mengamankan {term.ip}. Ketik 'help' bila perlu panduan.",
+            size=54,
+        )
+        self.widget(self._banner)
         self.para("Ketik command Linux sungguhan untuk menangani insiden. Ketik help untuk bantuan.", muted=True)
 
         self._out = ctk.CTkTextbox(
@@ -110,8 +119,15 @@ class TerminalDialog(ModalDialog):
     def _review(self):
         t = self._term
         bonus = self._s.finish_terminal(t)
+        theme.sound.play("win" if t.completed else "term_err")
         self.reset()
         self.heading("Review Materi")
+        review_quote = (
+            f"Kerja bagus! Insiden berhasil ditangani langsung dari terminal (+{bonus} credits)."
+            if t.completed
+            else "Tidak apa-apa, pelajari command yang tepat di bawah ini agar siap di serangan berikutnya."
+        )
+        self.widget(CharacterBanner(self.content_parent, "Sasha", review_quote, size=54))
         if t.completed:
             extra = f" (memakai {t.hints} hint)" if t.hints else ""
             self.para(f"Misi selesai! +{bonus} credits{extra}.")

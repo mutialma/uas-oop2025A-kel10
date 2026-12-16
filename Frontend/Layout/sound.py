@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import math
 import os
+import queue
 import struct
 import sys
 import tempfile
+import threading
 import time
 import wave
 from pathlib import Path
@@ -104,6 +106,31 @@ class SoundManager:
         self._bgm_open = False
         self._bgm_active = False
         self._ready = False
+        self._q: queue.Queue = queue.Queue()
+        if self.enabled:
+            self._worker = threading.Thread(target=self._loop, daemon=True)
+            self._worker.start()
+            # Pre-generate aset WAV di background saat startup agar klik pertama instan
+            self._q.put(("init", None))
+
+    def _loop(self) -> None:
+        while True:
+            cmd, arg = self._q.get()
+            try:
+                if cmd == "init":
+                    self._ensure_assets()
+                elif cmd == "play":
+                    self._play_sync(arg)
+                elif cmd == "start_bgm":
+                    self._start_bgm_sync()
+                elif cmd == "tick_bgm":
+                    self._tick_bgm_sync()
+                elif cmd == "stop_bgm":
+                    self._stop_bgm_sync()
+                elif cmd == "stop_all":
+                    self._stop_all_sync()
+            except Exception:
+                pass
 
     def _ensure_assets(self) -> None:
         if self._ready or not self.enabled:
@@ -116,6 +143,7 @@ class SoundManager:
             "false_block": lambda: _tone_samples([(230, 185, 0.14), (175, 140, 0.16)], "soft_sq", 0.22),
             "investigate": lambda: _tone_samples([(520, 780, 0.06), (780, 1040, 0.08)], "sine", 0.20),
             "buy": lambda: _tone_samples([(440, 440, 0.06), (554, 554, 0.06), (659, 880, 0.11)], "tri", 0.22),
+            "attack": lambda: _tone_samples([(740, 1240, 0.07), (1180, 320, 0.14)], "soft_sq", 0.24),
             "terminal": lambda: _tone_samples([(587, 587, 0.07), (880, 880, 0.09), (659, 659, 0.11)], "soft_sq", 0.18),
             "term_ok": lambda: _tone_samples([(659, 659, 0.06), (988, 988, 0.11)], "tri", 0.20),
             "term_err": lambda: _tone_samples([(210, 155, 0.13)], "soft_sq", 0.20),
@@ -144,72 +172,74 @@ class SoundManager:
         return buf.value
 
     def play(self, name: str, cooldown: float = 0.04) -> None:
-        """Putar efek suara secara asinkron."""
+        """Putar efek suara secara asinkron tanpa memblokir thread UI."""
         if not self.enabled or self.muted:
             return
         now = time.monotonic()
         if now - self._last_play.get(name, 0.0) < cooldown:
             return
+        self._last_play[name] = now
+        self._q.put(("play", name))
+
+    def _play_sync(self, name: str) -> None:
         self._ensure_assets()
         path = self._files.get(name)
         if not path:
             return
-        self._last_play[name] = now
-        try:
-            # Gunakan 4 slot SFX bergantian agar bunyi tidak saling memotong secara kasar
-            self._sfx_idx = (self._sfx_idx + 1) % 4
-            alias = f"nw_sfx_{self._sfx_idx}"
-            self._send(f"close {alias}")
-            self._send(f'open "{path}" type waveaudio alias {alias}')
-            self._send(f"play {alias}")
-        except Exception:
-            pass
+        self._sfx_idx = (self._sfx_idx + 1) % 4
+        alias = f"nw_sfx_{self._sfx_idx}"
+        self._send(f"close {alias}")
+        self._send(f'open "{path}" type waveaudio alias {alias}')
+        self._send(f"play {alias}")
 
     def start_bgm(self) -> None:
         if not self.enabled or self.muted:
             return
+        self._bgm_active = True
+        self._q.put(("start_bgm", None))
+
+    def _start_bgm_sync(self) -> None:
         self._ensure_assets()
         path = self._files.get("bgm")
         if not path:
             return
-        self._bgm_active = True
-        try:
-            if not self._bgm_open:
-                self._send(f'open "{path}" type waveaudio alias nw_bgm')
-                self._bgm_open = True
-            self._send("seek nw_bgm to start")
-            self._send("play nw_bgm")
-        except Exception:
-            pass
+        if not self._bgm_open:
+            self._send(f'open "{path}" type waveaudio alias nw_bgm')
+            self._bgm_open = True
+        self._send("seek nw_bgm to start")
+        self._send("play nw_bgm")
 
     def tick_bgm(self) -> None:
         """Pastikan musik latar ambient terus berulang saat aktif."""
         if not self.enabled or self.muted or not self._bgm_active:
             return
-        try:
-            if self._bgm_open and self._send("status nw_bgm mode").strip().lower() == "stopped":
-                self._send("seek nw_bgm to start")
-                self._send("play nw_bgm")
-        except Exception:
-            pass
+        self._q.put(("tick_bgm", None))
+
+    def _tick_bgm_sync(self) -> None:
+        if self._bgm_open and self._send("status nw_bgm mode").strip().lower() == "stopped":
+            self._send("seek nw_bgm to start")
+            self._send("play nw_bgm")
 
     def stop_bgm(self) -> None:
         self._bgm_active = False
+        if self.enabled:
+            self._q.put(("stop_bgm", None))
+
+    def _stop_bgm_sync(self) -> None:
         if self._bgm_open:
-            try:
-                self._send("stop nw_bgm")
-                self._send("close nw_bgm")
-            except Exception:
-                pass
+            self._send("stop nw_bgm")
+            self._send("close nw_bgm")
             self._bgm_open = False
 
     def stop_all(self) -> None:
-        self.stop_bgm()
+        self._bgm_active = False
+        if self.enabled:
+            self._q.put(("stop_all", None))
+
+    def _stop_all_sync(self) -> None:
+        self._stop_bgm_sync()
         for i in range(4):
-            try:
-                self._send(f"close nw_sfx_{i}")
-            except Exception:
-                pass
+            self._send(f"close nw_sfx_{i}")
 
     def toggle_mute(self) -> bool:
         self.muted = not self.muted

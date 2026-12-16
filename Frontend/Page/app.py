@@ -3,6 +3,7 @@ import tkinter as tk
 import customtkinter as ctk
 
 from Frontend.Layout import theme
+from Frontend.Layout.character import CharacterAvatar
 from .panels import HudPanel, MapCanvas, MissionPanel, ShopPanel, ThreatFeedPanel, TimelineBar
 
 
@@ -13,10 +14,7 @@ class NetwatchApp(ctk.CTk):
         self.title("NETWATCH · Operation Blackout")
         self.configure(fg_color=theme.BG)
         self.minsize(1080, 720)
-        try:
-            self.state("zoomed")
-        except tk.TclError:
-            pass
+        theme.maximize_window(self)
         self.session = session
         h = handlers
 
@@ -87,10 +85,10 @@ class NetwatchApp(ctk.CTk):
         right.pack_propagate(False)
         self.missions = MissionPanel(right, session)
         self.missions.pack(fill="x", pady=(0, 8))
+        self.shop = ShopPanel(right, session, h["buy"])
+        self.shop.pack(side="bottom", fill="x")
         self.feed = ThreatFeedPanel(right, session, h["block"], h["investigate"])
         self.feed.pack(fill="both", expand=True, pady=(0, 8))
-        self.shop = ShopPanel(right, session, h["buy"])
-        self.shop.pack(fill="x")
 
         bar = ctk.CTkFrame(
             self,
@@ -100,6 +98,8 @@ class NetwatchApp(ctk.CTk):
             border_color=theme.LINE,
         )
         bar.pack(fill="x", padx=12, pady=10)
+        self._avatar = CharacterAvatar(bar, "Sasha", size=38)
+        self._avatar.pack(side="left", padx=(10, 6), pady=8)
         self._phase_pill = ctk.CTkLabel(
             bar,
             text="SIAP",
@@ -110,7 +110,7 @@ class NetwatchApp(ctk.CTk):
             width=74,
             height=26,
         )
-        self._phase_pill.pack(side="left", padx=(12, 6), pady=10)
+        self._phase_pill.pack(side="left", padx=(2, 6), pady=10)
         self._who = ctk.CTkLabel(bar, text="Sasha", text_color=theme.ACCENT, font=theme.FONT_B)
         self._who.pack(side="left", padx=(4, 6), pady=10)
         self._say = ctk.CTkLabel(
@@ -137,9 +137,13 @@ class NetwatchApp(ctk.CTk):
         )
         self.history_btn.pack(side="right", padx=4, pady=10)
         self.level_btn = theme.SmoothButton(
-            bar, text="Pilih Level", command=h["levels"], variant="ghost", width=102, height=36, corner_radius=10
+            bar, text="Pilih Level", command=h["levels"], variant="ghost", width=98, height=36, corner_radius=10
         )
         self.level_btn.pack(side="right", padx=4, pady=10)
+        self.mode_btn = theme.SmoothButton(
+            bar, text="Ganti Mode", command=h["switch_mode"], variant="ghost", width=98, height=36, corner_radius=10
+        )
+        self.mode_btn.pack(side="right", padx=4, pady=10)
         self.logout_btn = theme.SmoothButton(
             bar,
             text=f"Keluar ({player})",
@@ -163,6 +167,7 @@ class NetwatchApp(ctk.CTk):
         self.missions.refresh()
         self.feed.refresh()
         self.shop.refresh()
+        self._avatar.set_character(s.who)
         self._who.configure(
             text=f"{s.who}:",
             text_color=theme.WARN if s.who == "Pak Darma" else theme.ACCENT,
@@ -187,4 +192,5 @@ class NetwatchApp(ctk.CTk):
         self.materi_btn.configure(state=st)
         self.history_btn.configure(state=st)
         self.level_btn.configure(state=st)
+        self.mode_btn.configure(state="normal" if s.phase != "running" else "disabled")
         self.logout_btn.configure(state="normal" if s.phase != "running" else "disabled")
