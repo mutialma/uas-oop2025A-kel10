@@ -1,47 +1,220 @@
-# NETWATCH: Operation Blackout (`uas-oop2025A-kel10`)
+# NETWATCH: Operation Blackout
 
-**Kelompok 10 — Pemrograman Berorientasi Objek (PBO) UNESA**
-- **Yoga Candra Putra** — `25032014053`
-- **Mutia Alma Sovia** — `25032014058`
+**NETWATCH: Operation Blackout** adalah game edukasi simulasi keamanan siber (*cybersecurity*) berbasis desktop yang dikembangkan menggunakan **Python**, **Tkinter / CustomTkinter**, dan **PostgreSQL** dengan pendekatan **Object-Oriented Programming (OOP)**.
+
+Proyek ini dibuat sebagai tugas akhir mata kuliah **Pemrograman Berbasis Objek (PBO)** — Kelompok 10 UNESA.
 
 ---
 
-## Tentang Game
+## Deskripsi Aplikasi & Mode Permainan
 
-**NETWATCH: Operation Blackout** adalah game edukasi simulasi keamanan siber (*cybersecurity*) berbasis desktop yang dibangun menggunakan **Python**, **CustomTkinter**, dan **PostgreSQL** dengan penerapan arsitektur **Object-Oriented Programming (OOP)**.
-
-Pemain dapat memilih dua mode permainan utama:
+NETWATCH menghadirkan simulasi penanganan insiden keamanan jaringan dalam dua mode utama yang dapat dipilih dan diganti kapan saja:
 
 1. **Mode Defend (Blue Team · Kampanye 30 Hari)**
-   - Pemain berperan sebagai *Lead Defender* di Security Operations Center (SOC) **Kota Arunika** yang melindungi infrastruktur **Arunika Grid** (*Portal Warga*, *DB Kependudukan*, dan *Lampu Lalu Lintas*) dari serangan kelompok peretas adaptif **MANTIS** selama **30 hari** (10 bab kurikulum).
-   - Pemain memantau *Threat Feed*, membedakan trafik warga vs serangan (*Port Scan*, *Brute Force*, *DDoS*), melakukan *Investigate* & *Block*, meng-upgrade pertahanan (*Firewall*, *Rate Limiter*, *IDS*, *Auto-Block*), mengambil keputusan cerita, menjawab kuis, serta menyelesaikan **Misi Terminal Linux** di tengah hari.
+   - Pemain berperan sebagai *Lead Defender* di Security Operations Center (SOC) kota fiktif **Arunika** yang menjaga layanan publik **Arunika Grid** (*Portal Warga*, *DB Kependudukan*, dan *Lampu Lalu Lintas*) selama **30 hari** (10 bab kurikulum).
+   - Menghadapi serangan *port scanning*, *brute force*, dan *DDoS* serta trafik warga yang sah. Pemain harus menganalisis alert sebelum memblokir agar kepercayaan warga tetap terjaga, meng-upgrade pertahanan (*Firewall*, *Rate Limiter*, *IDS*, *Auto-Block*), mengambil keputusan cerita, menjawab kuis, dan menyelesaikan **Misi Terminal Linux**.
 
 2. **Mode Attack (Capture The Flag · 30 Kota Target)**
    - Pemain menaklukkan **30 kota berbeda** dengan **10 topik materi** dan **4 tingkat kesulitan** (*Mudah*, *Menengah*, *Sulit*, *Ahli*) untuk menemukan dan mengirimkan `FLAG{...}` tiap kota.
    - Dilengkapi peta kota isometrik 3D interaktif serta *workbench* investigasi **5 tab**: **Terminal**, **Web Inspector** (URL, HTTP Header, HTML Source), **File & Log Explorer**, **Foto / EXIF & Stego Inspector**, dan **Decoder** (*Base64*, *Hex*, *ROT13*, *SHA-256*).
 
+### Fitur Utama
+
+- **Dua Mode Permainan (Defend & Attack):** menu pemilihan mode setelah login serta tombol *Ganti Mode* langsung dari dashboard.
+- **Simulasi Serangan & Pertahanan Adaptif (30 Hari):** strategi MANTIS menyesuaikan komposisi serangan berdasarkan celah mitigasi pertahanan pemain.
+- **Misi Terminal & CTF Multi-Tahap:** latihan command Linux tervalidasi lengkap dengan batas maksimal 2x hint, bonus credits, dan *Review Materi*.
+- **Peta Kota Isometrik 3D Responsif:** visualisasi jaringan *Arunika Grid* (Mode Defend) dan kota target (Mode Attack) dengan animasi paket, laser, serta bar HP node.
+- **Karakter & Audio Prosedural Asinkron:** potret karakter (*Sasha*, *Pak Darma*, *MANTIS*) serta efek suara WAV prosedural yang berjalan di *background thread* tanpa membebani UI.
+- **Akun PostgreSQL, Session Cache & Riwayat:** autentikasi pengguna di PostgreSQL, cache sesi login otomatis selama belum logout, mode *Tamu* tanpa simpanan permanen, serta menu *Riwayat Permainan* dan *Pilih Level*.
+
 ---
 
-## Fitur Utama
+## Teknologi
 
-- **Autentikasi PostgreSQL & Session Cache**: Login & register akun menggunakan PostgreSQL (`psycopg2-binary`) dengan hashing password PBKDF2-HMAC, cache sesi login otomatis (`active_session.txt`) selama belum logout, serta mode **Tamu** yang tidak menyimpan riwayat setelah logout.
-- **Peta Kota Isometrik 3D Responsif**: Visualisasi jaringan Arunika Grid (Mode Defend) dan kota target (Mode Attack) dengan animasi paket serangan, laser pertahanan/serangan, serta status HP tiap node.
-- **Riwayat Permainan & Pilih Level**: Menyimpan progres campaign, rekor bintang 30 hari, riwayat sesi bermain, dan progres 30 flag Mode Attack per user.
-- **Karakter & Audio Prosedural Asinkron**: Avatar karakter (**Sasha**, **Pak Darma**, **MANTIS**) pada dialog & Misi Terminal, serta efek suara WAV prosedural yang berjalan di *background thread* agar UI tetap responsif.
+- **Python 3.10+** sebagai bahasa pemrograman utama.
+- **Tkinter & CustomTkinter** untuk antarmuka desktop gelap modern.
+- **PostgreSQL (`psycopg2-binary`)** untuk penyimpanan akun login & register.
+- **JSON / SQLite** untuk penyimpanan konten permainan dan progres per user.
+- **unittest / pytest** untuk pengujian unit dan integrasi logika inti.
 
 ---
 
-## Cara Menjalankan
+## Struktur Direktori
 
-### 1. Prasyarat & Instalasi Dependensi
-Pastikan **Python 3.11+** dan **PostgreSQL** sudah terpasang dan berjalan, lalu instal paket yang dibutuhkan:
-
-```powershell
-pip install customtkinter psycopg2-binary python-dotenv pytest
+```text
+uas-oop2025A-kel10/
+├── Backend/
+│   ├── AI/
+│   │   ├── strategy.py
+│   │   └── waves.py
+│   ├── Controller/
+│   │   ├── analytics.py
+│   │   ├── attack_mode.py
+│   │   ├── campaign.py
+│   │   ├── detector.py
+│   │   ├── quests.py
+│   │   ├── scoring.py
+│   │   └── session.py
+│   ├── Database/
+│   │   └── data/
+│   │       ├── content/
+│   │       │   ├── attack_cities.json
+│   │       │   ├── challenges.json
+│   │       │   ├── chapters.json
+│   │       │   ├── daily_quests.json
+│   │       │   ├── decisions.json
+│   │       │   ├── endings.json
+│   │       │   ├── quizzes.json
+│   │       │   ├── story.json
+│   │       │   └── terminal_missions.json
+│   │       ├── content_repository.py
+│   │       └── repository.py
+│   ├── Model/
+│   │   ├── defenses.py
+│   │   ├── events.py
+│   │   ├── services.py
+│   │   └── treasury.py
+│   ├── Terminal/
+│   │   ├── mission.py
+│   │   ├── session.py
+│   │   └── validators.py
+│   └── auth/
+│       ├── account.py
+│       ├── hasher.py
+│       ├── service.py
+│       └── store.py
+├── Frontend/
+│   ├── Dialogs/
+│   │   ├── base.py
+│   │   ├── briefing.py
+│   │   ├── debrief.py
+│   │   ├── recap.py
+│   │   ├── result.py
+│   │   ├── story.py
+│   │   └── terminal_dialog.py
+│   ├── Layout/
+│   │   ├── character.py
+│   │   ├── sound.py
+│   │   └── theme.py
+│   ├── Page/
+│   │   ├── panels/
+│   │   │   ├── attack_map.py
+│   │   │   ├── base.py
+│   │   │   ├── hud.py
+│   │   │   ├── map_canvas.py
+│   │   │   ├── missions.py
+│   │   │   ├── shop.py
+│   │   │   ├── threat_feed.py
+│   │   │   └── timeline.py
+│   │   ├── app.py
+│   │   ├── attack_app.py
+│   │   ├── controller.py
+│   │   ├── login_window.py
+│   │   └── mode_select.py
+│   ├── exceptions.py
+│   └── main.py
+├── Test/
+│   └── test_core.py
+├── UML/
+│   └── 00-paket .. 07-gui (.puml / .png / .svg)
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
-### 2. Konfigurasi Database PostgreSQL (`.env`)
-Salin `.env.example` menjadi `.env` di root proyek, lalu sesuaikan dengan kredensial PostgreSQL Anda (pastikan database target, mis. `netwatch`, sudah dibuat; tabel `users` akan dibuat otomatis saat aplikasi dijalankan):
+---
+
+## Penjelasan Fungsi Folder & File
+
+### 1. `Backend/Model/` — Model Domain
+| Berkas | Fungsi |
+| :--- | :--- |
+| `events.py` | Mendefinisikan event trafik warga & serangan (*Scan*, *Brute*, *DDoS*), termasuk perhitungan dampak kerusakan. |
+| `services.py` | Merepresentasikan layanan publik (`ServiceNode`, `CityNetwork`) dan kondisi uptime jaringan. |
+| `defenses.py` | Mendefinisikan perangkat pertahanan (`Firewall`, `RateLimiter`, `IDS`, `AutoBlock`, `DefenseManager`), biaya upgrade, dan mitigasi. |
+| `treasury.py` | Mengelola saldo *Security Credits* (penambahan, pengeluaran, validasi kecukupan saldo). |
+
+### 2. `Backend/Controller/` — Logika Permainan
+| Berkas | Fungsi |
+| :--- | :--- |
+| `session.py` | `GameSession`: pengatur utama Mode Defend (siklus harian 30 hari, event, pertahanan, misi terminal, kuis, dan pencatatan riwayat). |
+| `attack_mode.py` | Engine Mode Attack CTF (`AttackCity`, `AttackCitySession`, `WebPage`, `PhotoArtifact`, dan utilitas *Decoder*) untuk 30 kota target. |
+| `campaign.py` | Mengelola hari kampanye (1–30), perolehan bintang, dan kecenderungan keputusan pemain (*Sasha* vs *Pak Darma*). |
+| `detector.py` | `ThreatDetector`: mengatur deteksi event berdasarkan level IDS dan pengelolaan daftar alert. |
+| `analytics.py` | `AnalyticsRecorder`: mencatat statistik serangan, uptime, trust, serta insight evaluasi harian. |
+| `quests.py` | Menyusun objektif harian dan tantangan opsional beserta syarat pencapaiannya. |
+| `scoring.py` | Menghitung skor keamanan, jumlah bintang, dan indeks ending cerita. |
+
+### 3. `Backend/AI/` — Strategi & Gelombang Serangan
+| Berkas | Fungsi |
+| :--- | :--- |
+| `waves.py` | `WaveGenerator`: membentuk jadwal gelombang event harian (30 detik), durasi, IP, dan tingkat keyakinan. |
+| `strategy.py` | Pola strategi `RandomStrategy`, `KillChainStrategy`, dan `AdaptiveStrategy` melalui abstraksi `MantisStrategy`. |
+
+### 4. `Backend/Terminal/` — Sistem Misi Terminal
+| Berkas | Fungsi |
+| :--- | :--- |
+| `mission.py` | Dataclass `TerminalMission` dan `TerminalStep` untuk struktur langkah misi Linux. |
+| `session.py` | `TerminalSession`: mengelola sesi terminal, maksimal 2x hint, skip, status selesai, dan bonus credits (40 / 20 / 0). |
+| `validators.py` | Normalisasi input dan validasi command Linux (`normalize`, `build_validator`). |
+
+### 5. `Backend/Database/data/` — Data Konten & Repository
+| Berkas | Fungsi |
+| :--- | :--- |
+| `content_repository.py` | Membaca dan memvalidasi seluruh konten 30 hari dari berkas JSON (`DAYS = 30`). |
+| `repository.py` | Abstraksi `SaveRepository` dengan implementasi `JsonSaveRepository`, `SqliteSaveRepository`, dan `MemorySaveRepository` (mode Tamu) untuk campaign, bintang, riwayat, dan flag Attack. |
+| `content/*.json` | Data konten JSON: `chapters.json`, `story.json`, `decisions.json`, `daily_quests.json`, `challenges.json`, `quizzes.json`, `terminal_missions.json`, `endings.json`, dan `attack_cities.json` (30 kota CTF). |
+
+### 6. `Backend/auth/` — Autentikasi Pengguna
+| Berkas | Fungsi |
+| :--- | :--- |
+| `account.py` | Dataclass `Account` (username, salt, password hash, dan `save_name`). |
+| `hasher.py` | `PasswordHasher`: pembuatan salt acak, hashing, dan verifikasi kata sandi (PBKDF2). |
+| `service.py` | `AuthService`: validasi registrasi, login, dan pencarian akun (`find_account`) untuk restore sesi. |
+| `store.py` | Interface `AccountStore` dengan implementasi `PostgresAccountStore` (PostgreSQL utama) dan `SqliteAccountStore` (untuk unit test). |
+
+### 7. `Frontend/` — Antarmuka Pengguna (CustomTkinter)
+| Berkas / Folder | Fungsi |
+| :--- | :--- |
+| `main.py` | Titik masuk aplikasi: memuat `.env`, menghubungkan auth PostgreSQL, mengecek cache sesi login, dan mengatur perpindahan antar halaman. |
+| `exceptions.py` | Hierarki exception khusus aplikasi (`NetwatchError`, `InvalidActionError`, `AuthError`, `SaveFileError`, dll.). |
+| `Layout/theme.py` | Palet warna gelap SOC, tipografi, tombol `SmoothButton`, `maximize_window()`, dan `destroy_clean()`. |
+| `Layout/sound.py` | `SoundManager`: efek suara WAV prosedural & BGM ambient yang berjalan asinkron di *background thread*. |
+| `Layout/character.py` | Widget potret vektor `CharacterAvatar` dan spanduk dialog `CharacterBanner` (*Sasha*, *Pak Darma*, *MANTIS*). |
+| `Page/login_window.py` | Layar Masuk/Daftar dengan animasi jaringan `HeroCanvas`, pengukur kekuatan sandi, dan opsi Tamu. |
+| `Page/mode_select.py` | Menu pilihan **Mode Defend (30 Hari)** atau **Mode Attack (30 Kota CTF)** beserta ringkasan progres. |
+| `Page/app.py` | Tata letak utama Mode Defend (`NetwatchApp`). |
+| `Page/controller.py` | `GameController`: penghubung `GameSession` dengan `NetwatchApp`, loop tick, dialog, dan aksi pemain. |
+| `Page/attack_app.py` | Dashboard Mode Attack (`AttackApp`): daftar 30 kota berfilter, peta target isometrik, checklist misi, *workbench* 5 tab (*Terminal, Web, File, Foto, Decoder*), dan *Submit Flag*. |
+| `Page/panels/` | Komponen panel: `base.py`, `hud.py`, `map_canvas.py` (peta Defend), `attack_map.py` (peta Attack), `missions.py`, `threat_feed.py`, `shop.py`, dan `timeline.py`. |
+| `Dialogs/` | Dialog modal: `base.py`, `briefing.py`, `story.py`, `terminal_dialog.py`, `debrief.py`, `recap.py`, dan `result.py` (`FailDialog`, `EndingDialog`, `LevelMenuDialog`, `HistoryDialog`). |
+
+### 8. `Test/` & `UML/`
+- `Test/test_core.py`: suite pengujian otomatis (16 test) untuk model, pertahanan, terminal, simulasi 30 hari, strategi adaptif, autentikasi, dan seluruh 30 kota Mode Attack.
+- `UML/`: diagram arsitektur OOP (`00-paket` hingga `07-gui`) dalam format `.puml`, `.png`, dan `.svg`.
+
+---
+
+## Alur Kerja Singkat Aplikasi
+
+1. Aplikasi dijalankan melalui `Frontend/main.py` (memuat `.env` dan mengecek cache sesi login).
+2. Jika belum ada sesi aktif, pengguna masuk melalui `LoginWindow` (login, daftar ke PostgreSQL, atau masuk sebagai Tamu).
+3. Pengguna memilih **Mode Defend** atau **Mode Attack** pada `ModeSelectWindow`.
+4. Di **Mode Defend**, `GameController` menjalankan simulasi harian 30 detik bersama `GameSession`, `WaveGenerator`, `ThreatDetector`, misi terminal, serta evaluasi debrief & kuis.
+5. Di **Mode Attack**, `AttackApp` menjalankan investigasi multi-tahap (*Web*, *File*, *Foto/EXIF*, *Decoder*, *Terminal*) pada 30 kota target hingga pemain merebut `FLAG{...}`.
+6. Progres user tersimpan otomatis melalui `SaveRepository` (sedangkan mode Tamu memakai `MemorySaveRepository` sementara).
+
+---
+
+## Persiapan & Menjalankan Aplikasi
+
+### 1. Instalasi Dependensi
+```bash
+pip install customtkinter python-dotenv psycopg2-binary pytest
+```
+
+### 2. Konfigurasi `.env`
+Salin `.env.example` menjadi `.env` di root proyek dan sesuaikan kredensial PostgreSQL Anda (jangan commit file `.env` ke repository):
 
 ```env
 PGHOST=localhost
@@ -52,150 +225,36 @@ PGPASSWORD=password_anda
 ```
 
 ### 3. Menjalankan Aplikasi
-```powershell
-python Frontend/main.py
+```bash
+python -m Frontend.main
 ```
 Opsi CLI tambahan:
-- `--sqlite` : menyimpan progres permainan lokal ke SQLite (default: JSON di `~/.netwatch/users/`).
-- `--pg-dsn "..."` : override DSN PostgreSQL secara langsung.
+- `--sqlite`: simpan progres permainan ke SQLite (default: JSON di `~/.netwatch/users/`).
+- `--pg-dsn "postgresql://user:pass@localhost:5432/netwatch"`: override DSN PostgreSQL.
+- `--save-dir <path>`: ubah direktori penyimpanan lokal.
 
-### 4. Menjalankan Unit Test
-```powershell
+### 4. Menjalankan Pengujian
+```bash
 python -m pytest Test/test_core.py
+# atau menggunakan unittest bawaan:
+python -m unittest discover -s Test -v
 ```
 
 ---
 
-## Struktur Folder & Fungsi Setiap File
+## Konsep OOP & Design Pattern
 
-### Root Proyek
-| File / Folder | Fungsi |
-| :--- | :--- |
-| `.env.example` | Contoh konfigurasi variabel koneksi PostgreSQL (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`). |
-| `.gitignore` | Daftar berkas yang diabaikan Git (`.env`, `__pycache__/`, `*.pyc`, `.pytest_cache/`) agar kredensial tidak ikut ter-push. |
-| `README.md` | Dokumentasi utama proyek, cara instalasi, dan penjelasan struktur kode. |
-| `Laporan Kemajuan NETWATCH kelompok 10.pdf` | Dokumen laporan kemajuan proyek UAS OOP Kelompok 10. |
-| `NETWATCH_Proposal ide_OOP.docx` | Dokumen proposal ide dan rancangan awal proyek NETWATCH. |
-
----
-
-### `Backend/` — Logika Bisnis, Domain Model, AI, Auth & Data
-Seluruh modul di `Backend/` dipisahkan dari Tkinter/GUI sehingga dapat diuji secara independen.
-
-#### `Backend/auth/` — Autentikasi Pemain
-| File | Fungsi |
-| :--- | :--- |
-| `account.py` | Dataclass `Account` (username, salt, password_hash, dan `save_name`). |
-| `hasher.py` | `PasswordHasher` untuk membuat salt acak dan melakukan hashing/verifikasi sandi aman (PBKDF2). |
-| `store.py` | Interface abstrak `AccountStore` beserta implementasi `PostgresAccountStore` (PostgreSQL utama) dan `SqliteAccountStore` (untuk unit test). |
-| `service.py` | `AuthService` yang mengatur validasi input registrasi, login, dan pencarian akun untuk restore sesi. |
-| `__init__.py` | Ekspor publik modul autentikasi. |
-
-#### `Backend/AI/` — AI Musuh (MANTIS) & Generator Gelombang
-| File | Fungsi |
-| :--- | :--- |
-| `strategy.py` | Strategi adaptif MANTIS (`AdaptInfo`, `MantisStrategy`) yang membaca pertahanan pemain dan mengalihkan serangan ke celah terlemah. |
-| `waves.py` | `WaveGenerator` untuk menyusun jadwal gelombang serangan (`DAY_LENGTH = 30` detik) per hari berdasarkan bab dan tingkat kesulitan. |
-| `__init__.py` | Inisialisasi paket `Backend.AI`. |
-
-#### `Backend/Controller/` — Mesin Permainan & Kontroler Logika
-| File | Fungsi |
-| :--- | :--- |
-| `session.py` | `GameSession`: inti simulasi Mode Defend (tick per detik, pemblokiran, investigasi, upgrade pertahanan, misi terminal, kuis, dan pencatatan riwayat). |
-| `attack_mode.py` | Engine Mode Attack CTF (`AttackCity`, `AttackCitySession`, `PhotoArtifact`, `WebPage`, serta utilitas *Decoder* Base64/Hex/ROT13/SHA-256) untuk 30 kota. |
-| `campaign.py` | `Campaign`: melacak progres kampanye 30 hari, bintang per hari, dan kecenderungan keputusan pemain (*Sasha* vs *Pak Darma*). |
-| `detector.py` | `ThreatDetector`: mengatur deteksi ancaman aktif berdasarkan level IDS dan jeda deteksi. |
-| `analytics.py` | `AnalyticsRecorder`: merekam metrik uptime, kepercayaan publik, serangan terdeteksi/diblokir, dan menyusun ringkasan insight debrief. |
-| `quests.py` | Pembangun misi harian (`build_daily`) dan tantangan opsional (`build_challenge`). |
-| `scoring.py` | Perhitungan skor keamanan (`score`), jumlah bintang (`stars_for`), dan penentuan akhir cerita (`ending_index`). |
-| `__init__.py` | Inisialisasi paket `Backend.Controller`. |
-
-#### `Backend/Database/` — Repositori Simpanan & Konten JSON
-| File | Fungsi |
-| :--- | :--- |
-| `data/repository.py` | Interface `SaveRepository` beserta implementasi `JsonSaveRepository`, `SqliteSaveRepository`, dan `MemorySaveRepository` (khusus mode Tamu) untuk menyimpan campaign, bintang, riwayat permainan, dan flag Mode Attack. |
-| `data/content_repository.py` | `ContentRepository`: memuat dan memvalidasi seluruh konten 30 hari dari berkas JSON (`DAYS = 30`). |
-| `data/content/chapters.json` | Data 10 bab kurikulum keamanan siber (nama bab, jenis serangan, materi briefing, dan konsep inti). |
-| `data/content/story.json` | Dialog cerita antar-hari (Hari 2–30) beserta transmisi MANTIS. |
-| `data/content/decisions.json` | Pilihan keputusan strategis antar-hari (Hari 2–30) beserta dampak credits, trust, dan modifier. |
-| `data/content/daily_quests.json` | Daftar teks misi harian untuk Hari 1–30. |
-| `data/content/challenges.json` | Daftar tantangan opsional harian beserta hadiah credits. |
-| `data/content/quizzes.json` | Bank soal kuis cepat pasca-hari untuk Hari 1–30. |
-| `data/content/terminal_missions.json` | Daftar misi terminal Linux interaktif untuk Hari 1–30. |
-| `data/content/endings.json` | Variasi akhir cerita (ending) berdasarkan performa kampanye 30 hari. |
-| `data/content/attack_cities.json` | Data 30 kota target Mode Attack (IP, topik, tingkat kesulitan, briefing, materi, tahap command, dan `FLAG{...}`). |
-
-#### `Backend/Model/` — Entitas Domain Jaringan & Pertahanan
-| File | Fungsi |
-| :--- | :--- |
-| `services.py` | Model layanan kota (`ServiceNode`, `CityNetwork`) untuk *Portal Warga*, *DB Kependudukan*, dan *Lampu Lalu Lintas* beserta perhitungan uptime. |
-| `defenses.py` | Hierarki pertahanan (`Firewall`, `RateLimiter`, `IDS`, `AutoBlock`, `DefenseManager`) beserta biaya upgrade dan mitigasi kerusakan. |
-| `events.py` | Model trafik & serangan (`ScanEvent`, `BruteEvent`, `DdosEvent`, `LegitEvent`, factory `make_event`). |
-| `treasury.py` | `Treasury`: pengelolaan saldo *Security Credits* (tambah, belanja, validasi kecukupan saldo). |
-| `__init__.py` | Inisialisasi paket `Backend.Model`. |
-
-#### `Backend/Terminal/` — Simulasi Misi Terminal Linux
-| File | Fungsi |
-| :--- | :--- |
-| `mission.py` | Dataclass `TerminalMission` dan `TerminalStep` untuk merepresentasikan langkah command Linux. |
-| `session.py` | `TerminalSession`: menjalankan sesi terminal interaktif, batas maksimal 2x hint, dan perhitungan bonus credits (40 / 20 / 0). |
-| `validators.py` | Normalisasi dan validasi command Linux yang diketik pemain (`normalize`, `build_validator`). |
-| `__init__.py` | Ekspor modul terminal. |
+- **Encapsulation:** atribut internal dikelola lewat properti dan method (`Treasury`, `ServiceNode`, `Defense`).
+- **Inheritance:** kelas pertahanan mewarisi `Defense`; jenis event mewarisi kelas dasar event; panel mewarisi `Panel`.
+- **Polymorphism:** method `mitigation()` pada tiap pertahanan dan `assign()` pada tiap strategi MANTIS.
+- **Abstraction:** kelas abstrak `Defense`, `MantisStrategy`, `AccountStore`, dan `SaveRepository`.
+- **Strategy Pattern:** pemilihan strategi MANTIS (`RandomStrategy`, `KillChainStrategy`, `AdaptiveStrategy`).
+- **Repository Pattern:** pemisahan akses data konten (`ContentRepository`), akun (`AccountStore`), dan simpanan (`SaveRepository`).
+- **Pemisahan Model–View–Controller:** `GameSession`/`AttackCitySession` (Model), komponen `Frontend` (View), dan `GameController` (Controller).
 
 ---
 
-### `Frontend/` — Antarmuka Pengguna (CustomTkinter)
+## Tim Pengembang
 
-| File | Fungsi |
-| :--- | :--- |
-| `main.py` | Entry point aplikasi: memuat `.env`, menghubungkan PostgreSQL auth, mengecek cache sesi login, dan mengatur alur antar `LoginWindow`, `ModeSelectWindow`, `GameController` (Defend), dan `AttackApp` (Attack). |
-| `exceptions.py` | Hierarki exception khusus aplikasi (`NetwatchError`, `InvalidActionError`, `AuthError`, `UsernameTakenError`, `SaveFileError`, `ContentError`, dll.). |
-| `README.md` | Catatan singkat terkait modul Frontend. |
-
-#### `Frontend/Layout/` — Tema, Audio & Karakter
-| File | Fungsi |
-| :--- | :--- |
-| `theme.py` | Palet warna gelap SOC, tipografi, tombol kustom `SmoothButton`, helper `maximize_window()`, dan `destroy_clean()`. |
-| `sound.py` | `SoundManager`: pembangkit efek suara WAV prosedural & BGM ambient yang dijalankan secara asinkron di *background thread*. |
-| `character.py` | Widget potret karakter vektor `CharacterAvatar` dan spanduk dialog `CharacterBanner` (*Sasha*, *Pak Darma*, *MANTIS*). |
-| `__init__.py` | Inisialisasi paket `Frontend.Layout`. |
-
-#### `Frontend/Page/` — Halaman Utama & Kontroler GUI
-| File | Fungsi |
-| :--- | :--- |
-| `login_window.py` | `LoginWindow`: layar Masuk/Daftar dengan animasi jaringan `HeroCanvas`, pengukur kekuatan sandi, dan tombol Main sebagai Tamu. |
-| `mode_select.py` | `ModeSelectWindow`: menu pemilihan **Mode Defend (30 Hari)** atau **Mode Attack (30 Kota CTF)** beserta ringkasan progres. |
-| `app.py` | `NetwatchApp`: tata letak utama Mode Defend (HUD atas, peta isometrik, timeline, panel kanan, dan bar dialog bawah). |
-| `controller.py` | `GameController`: penghubung antara `GameSession` (Backend) dan `NetwatchApp` (Frontend), mengatur loop tick, dialog, dan aksi pemain. |
-| `attack_app.py` | `AttackApp`: dashboard Mode Attack berisi daftar 30 kota berfilter kesulitan, peta kota isometrik, checklist misi multi-tahap, *workbench* 5 tab (*Terminal, Web, File, Foto, Decoder*), dan kolom *Submit Flag*. |
-
-#### `Frontend/Page/panels/` — Komponen Panel Dashboard
-| File | Fungsi |
-| :--- | :--- |
-| `base.py` | Kelas dasar `Panel` dengan bingkai kartu konsisten dan kontrak `refresh()`. |
-| `hud.py` | `HudPanel`: bar status atas (Bab/Hari, Security Credits, Uptime, Kepercayaan Publik, Security Score). |
-| `map_canvas.py` | `MapCanvas`: peta kota isometrik 3D **Arunika Grid** (Mode Defend) yang responsif dengan animasi musuh dan laser pertahanan. |
-| `attack_map.py` | `AttackMapCanvas`: peta kota isometrik 3D target (Mode Attack) dengan bar HP node yang berkurang saat diserang serta bendera kemenangan. |
-| `missions.py` | `MissionPanel`: menampilkan misi harian, tantangan opsional, efek keputusan, dan peringatan adaptasi MANTIS. |
-| `threat_feed.py` | `ThreatFeedPanel`: daftar alert trafik aktif beserta tombol **Selidiki** dan **Blokir**. |
-| `shop.py` | `ShopPanel`: panel **Upgrade Pertahanan** (*Firewall*, *Rate Limiter*, *IDS*, *Auto-Block*). |
-| `timeline.py` | `TimelineBar`: indikator garis waktu harian (0–30 detik) dan penanda gelombang serangan. |
-
-#### `Frontend/Dialogs/` — Jendela Modal & Popup
-| File | Fungsi |
-| :--- | :--- |
-| `base.py` | `ModalDialog`: kelas dasar dialog modal bergulir dengan helper heading, card, tombol, dan penutupan bersih. |
-| `briefing.py` | `BriefingDialog`: tampilan materi harian, prolog, tantangan opsional, dan misi hari ini. |
-| `story.py` | `StoryDialog`: dialog cerita antar-hari dan pemilihan keputusan strategis. |
-| `terminal_dialog.py` | `TerminalDialog`: popup **Misi Terminal Linux** dengan spanduk karakter Sasha, efek suara, hint (maks 2x), dan layar *Review Materi*. |
-| `debrief.py` | `DebriefDialog`: laporan akhir hari (bintang, statistik, grafik analitik, hasil misi, dan kuis cepat). |
-| `recap.py` | `RecapChart`: grafik analitik uptime/kepercayaan publik dan garis waktu serangan di Debrief/Fail. |
-| `result.py` | Kumpulan dialog hasil & navigasi: `FailDialog`, `EndingDialog`, `LevelMenuDialog` (30 hari), dan `HistoryDialog` (Riwayat Permainan). |
-
----
-
-### `Test/` & `UML/`
-| File / Folder | Fungsi |
-| :--- | :--- |
-| `Test/test_core.py` | Suite unit test otomatis (16 test) yang menguji konten 30 hari, validator terminal, simulasi kampanye, strategi AI MANTIS, autentikasi, serta seluruh 30 kota Mode Attack. |
-| `UML/` | Diagram arsitektur OOP dalam format `.puml`, `.png`, dan `.svg` (`00-paket` hingga `07-gui`) yang mendokumentasikan struktur paket, domain model, pertahanan, engine, AI MANTIS, terminal, data/exception, dan GUI. |
+- **Yoga Candra Putra** — `25032014053`
+- **Mutia Alma Sovia** — `25032014058`
